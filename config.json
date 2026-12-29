@@ -1,0 +1,19 @@
+{
+  "availabooksVersion": 1,
+  "title": "Database Systems",
+  "authors": [
+    "Nathan Twyman"
+  ],
+  "appSlug": "database-systems",
+  "versions": {
+    "default": {
+      "chapters": [
+        {
+          "id": "why-databases",
+          "title": "Why Databases?",
+          "filename": "1.html"
+        }
+      ]
+    }
+  }
+}

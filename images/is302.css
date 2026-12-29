@@ -1,0 +1,1528 @@
+body { counter-reset: ex; }
+@scope (.is302) {
+/* Bento × IDE — web theme. Canonical tokens + components (see theme.md).
+   Theme laws:
+   1. Every accent-family color has a fill form (dark grounds / buttons) and
+      an -ink twin for text on light ground. Never put a fill color on white text runs.
+   2. Semantic state colors (ok/bad/warn) are separate from the brand accent;
+      state is always encoded by border/icon/text too, never color alone.
+   3. Square corners + elevation. The *fill* says "tile" and the shadow only
+      seats it; they used to be 1.06:1 apart (ΔL* 2.6), which is no step at all,
+      so a page of cards read as one flat wash and the shadow was doing all the
+      work alone. Light mode is now a four-level ramp — ground → tile → dark →
+      editor. In dark mode a drop shadow on a near-black ground is invisible, so
+      the same token carries a 1px hairline ring instead — one token, two
+      mechanisms, same law.
+   4. --dark is a SEMANTIC token, not a weight. It means one thing: *this is
+      where something begins.* It is licensed for exactly two jobs —
+        (a) navigation chrome: the top bar, the left rail, the drawer, the skip
+            link. The site's own structure.
+        (b) the start of a section of content: the page masthead (.masthead —
+            the outermost section, i.e. the page) and the section header band
+            (.lesson h2.section-label — every section inside it).
+      Nothing else may carry it. It was previously spent on emphasis (a pillar
+      tile that was dark because it mattered), on state (the WITH half of a
+      WITHOUT/WITH pair, dark because it was the good one) and on a question
+      prompt — 23 dark elements on the module page, 2 of which were navigation
+      and none of which was a section start. Squinting at that page told you
+      nothing about its structure, which is the whole job of a ground.
+      The test: squint, read nothing, and the dark things are the beginnings.
+      Emphasis now uses .card.feature (accent edge + heavier padding — weight is
+      still padding, just no longer fill). State uses the ok/bad washes
+      (.card.yes / .card.no), which is law 2 doing its own job.
+      One rank ladder, one hue, three sizes: persistent L (chrome) → block
+      (page) → bar (section). Size is the only thing that varies. */
+
+:scope {
+  color-scheme: light;
+  /* Grounds & ink — teal-tinted toward the IS302 Day1 deck.
+     Light mode inverts the old relationship: the *page* carries the mint tint
+     and a tile is plain white. Ground-vs-tile goes 1.06:1 → 1.16:1, which in
+     the units that matter for "is that a card?" is ΔL* 2.6 → 6.0 — the step is
+     now visible without the shadow, which is what law 3 asks for.
+     Measured cost, both directions (browser-computed, not estimated):
+       --muted      5.00 / 4.69  →  4.60 on ground / 5.35 on tile
+       --accent-ink 4.95 / 4.64  →  4.56 on ground / 5.30 on tile
+     Both worst cases fall by <0.1 and both stay above 4.5, so AA holds on every
+     light surface; the ranks swap because the tile got lighter and the ground
+     got darker. --warn-ink is the one twin this pushes under AA on the ground —
+     see its note below. A full render-time audit of all three pages in both
+     modes reports zero remaining failures.
+     DRIFT NOTE: slides/build_theme.py still carries ground_light F4F8F7 and
+     tile E8F2F0, so the two surfaces are deliberately out of sync as of this
+     change. Not patched here: restyling every deck the user regenerates is a
+     separate decision, and build_template.py bakes these hexes into the
+     .potx/.thmx it installs. The one-line patch is in the handoff note. */
+  --ground: #e6f0ee;
+  --tile: #ffffff;
+  --dark: #0f2e33;
+  /* hairline on a --dark ground (drawer divider, section sub-nav spine). Split
+     out of --editor-line, which used to serve both grounds; now that the editor
+     family has left the teal hue (below) one token could not do both without
+     putting a graphite rule on a teal surface. Value unchanged, so the nav
+     hairlines render exactly as before. */
+  --dark-line: #1b4a50;
+
+  /* ---- the code surfaces, deliberately NOT in the teal family ----
+     These were #0a2226 / #14343a / #1b4a50 — the same teal as --dark, one or
+     two steps off it, described as "a four-level ramp". As a ramp it was
+     coherent; as a *signal* it was fatal. Law 4 gives --dark one meaning, and
+     the module page carries six code blocks, a SQL box and six button chips in
+     a hue a squinting reader cannot tell from a section header. A ramp only
+     encodes rank if every step on it means the same kind of thing, and a code
+     block is not a rank in the document — it is a different medium.
+     So the editor leaves the hue entirely and goes neutral graphite. This is
+     not an arbitrary neutral: --kw/--type/--comment below are already GitHub
+     Dark's syntax palette, and these are GitHub Dark's grounds, so the syntax
+     colours are finally sitting on the ground they were designed for. Every
+     one of them measures *better* here than on the teal (see the table at
+     --kw). Teal = structure, graphite = code; hue now carries the distinction
+     that value cannot.
+     The code surfaces are LIGHT by default as of 2026-09-01, and dark is a choice
+     the reader makes on Settings ▸ Appearance ▸ Code blocks. Everything below is
+     GitHub Light Default; the GitHub Dark values that used to live here are intact
+     in :root[data-code-theme="dark"] :scope, further down, with their own measurements.
+     Two rules for anyone editing these: a code token is defined in BOTH blocks or
+     in neither, and every ratio quoted is browser-computed at render time. */
+  --editor: #f6f8fa;
+  --editor-input: #ffffff;
+  /* borders on the code surfaces + the .copy-btn fill. It reads as an edge against
+     --editor at well under WCAG 1.4.11's 3:1, deliberately and unchanged from the
+     dark original — a code block's boundary is not a control boundary and is not
+     the sole carrier of anything; the block is identified by being a wall of mono
+     type on its own ground. Stated rather than implied. */
+  --editor-line: #d0d7de;
+  --ink: #1d1d1f;
+  --ink-dark: #e6edf3;
+  --ink-code: #24292f;
+  /* 4.5:1 (AA body text) on both light grounds: 4.60 on --ground, 5.35 on --tile
+     (the two swapped rank when the grounds moved; dark mode is 5.80 / 5.04).
+     The old #8a8a86 was 3.24 / 3.03 and failed everywhere it was used as text.
+     Shared with the slide theme — build_theme.py's "muted_light" must match. */
+  --muted: #6b6b67;
+  /* muted ink for *non-text* marks on dark grounds — collapse triangles, control
+     borders. WCAG 1.4.11 wants 3:1: measured 4.03 on light-mode --dark #0f2e33
+     and 3.36 on dark-mode --dark #123c42. Not for running text on a dark ground
+     (use --nav-dim) and not for text on a light ground (use --muted); the old
+     #4e696d was 2.44 on --dark and was also being borrowed for light-ground body
+     copy, where in dark mode it measured 2.70. Matches build_theme.py muted_dark. */
+  --muted-dark: #688e93;
+
+  /* brand accent + ink twin (deck mint/teal) */
+  --accent: #02c39a;
+  --accent-ink: #017a63;
+  /* ink that sits *on* an accent fill (Run button, step numerals, badges).
+     6.98:1 on --accent. Its own vocabulary entry because "dark ink on the brand
+     fill" is neither --ink (1.9:1 there) nor a ground. */
+  --accent-on: #06281c;
+
+  /* semantic states (law 2) + ink twins */
+  /* washes are tinted *tiles*, so they read above the ground, not level with it.
+     --ok-wash moved #eafaf0 → #edfaf3: the old value was within 1.02 of the new
+     mint --ground and an ok callout stopped looking raised at all. */
+  --ok: #22c55e;      --ok-ink: #15803d;      --ok-wash: #edfaf3;
+  --bad: #f87171;     --bad-ink: #b91c1c;     --bad-wash: #fdf0f0;
+  /* --warn-ink is the one state twin with no headroom on the light ground:
+     4.23:1 on --ground, 4.96 on --warn-wash, 5.35 on --tile. It is a wash/tile
+     ink only — a warn-coloured run of text placed straight on --ground fails AA.
+     Left at A16207 rather than darkened because build_theme.py mirrors it. */
+  --warn: #fbbf24;    --warn-ink: #a16207;    --warn-wash: #fdf6e3;
+  /* --bad-on-dark used to live here: law 1's second half, the one token whose
+     right value flips between the fill (light mode) and the ink twin (dark
+     mode) on a --dark ground. Law 4 retired its only two callers — a dark
+     comparison tile's .cap.no and its bad table row, both of which are on the
+     --bad-wash now — and the theme's own standard is that a token with no uses
+     cannot encode a decision (see the note on --radius). The *law* is intact
+     and still documented in theme.md; only the token is gone. Bring it back
+     with a caller, not for symmetry. */
+
+  /* syntax. GitHub Dark's palette, now on GitHub Dark's ground (see --editor).
+     Measured on --editor #0d1117, was on #0a2226:
+       --kw #ff7b72       7.51  (was 6.56)
+       --type #79c0ff     9.73  (was 8.50)
+       --comment #8b949e  6.15  (was 5.38 — the weakest of the four either way,
+                                 and comments are the longest runs in a block)
+       --accent (.g)      8.36  (was 7.31)
+     All four gain ~1.2 of ratio, so the hue split costs nothing in legibility
+     and the one marginal member gets less marginal. */
+  /* Measured on --editor (#f6f8fa), browser-computed at render time:
+       --kw       5.03   --comment  6.00   --type  7.13
+       --code-str 12.03  --ink-code 13.76
+     All AA; --kw is the floor and is a short-run token (keywords), while the one
+     long-run token (comments) sits at 6.
+     --comment is deliberately NOT GitHub Light's own #6e7781, which measured 4.3:1
+     here and fails AA. Comments are the longest runs in a block, so it was darkened
+     until it passed rather than kept for fidelity to the upstream palette. */
+  --kw: #cf222e; --type: #0550ae; --comment: #57606a;
+  /* Three tokens the static .k/.t/.c spans never needed, added when CodeMirror
+     replaced the textarea: the editor colours strings, function names and invalid
+     input, and hard-coding those in cmeditor.js would have left them dark-only —
+     unreadable the moment the code surface went light. Defined in both blocks. */
+  --code-str: #0a3069; --code-fn: #8250df; --code-invalid: #82071e;
+
+  /* Type scale. The slide Pt notes are the *role* mapping, not an arithmetic
+     one — a deck is read at 3 m and a page at 60 cm, so the ramps are tuned
+     independently, and no --text-* value is mirrored in build_theme.py (its
+     sizes are Pt literals). What has to match across the two surfaces is the
+     shape of the hierarchy, not the numbers.
+     The whole ramp used to fit inside 11.5px–24px: a page title 1.5× body is
+     not a title, it is bold body text, and h1 / card heading / step heading sat
+     inside a 6px band. The ramp is now 12 → 14 → 16 → 21 → 30–42 → 40–68, so
+     the title is 1.9–2.6× body and the landing title is up to 4.25×. The two
+     top steps are fluid because a display size that is right at 1568 is a
+     disaster at 375. */
+  --text-xs: .75rem;      /* eyebrows, footers, captions (slide 10pt mono) */
+  --text-sm: .875rem;     /* controls, code, section labels               */
+  --text-md: 1rem;        /* body                                         */
+  --text-lg: 1.3125rem;   /* card headings              (slide 17pt role) */
+  --text-xl: clamp(1.875rem, 1.35rem + 1.65vw, 2.625rem);   /* page title (slide 24pt role) */
+  /* the floor is set by the longest unbreakable line the landing title has to
+     fit — "for the AI age" in Arial Black inside a 295px card at 375px — not by
+     what looks biggest in isolation */
+  --text-display: clamp(2.25rem, 1.35rem + 3.6vw, 4.25rem);  /* landing title — one page uses it */
+
+  /* spacing; corners square to match the Day1 deck. One --radius, not a ramp:
+     lg/sm were three names resolving to the same 0, so they could not encode a
+     decision. If corners ever come back, they come back as a ramp on purpose. */
+  --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s6: 1.5rem;
+  --radius: 0;
+
+  /* Shell geometry. The top bar and the left rail are one continuous dark
+     chrome, so the rail has to know how tall the bar is; every sticky offset
+     on the page is quoted against --bar rather than the old hand-tuned 3.6rem.
+     --rail is wide enough for a full module title on one line in the sans face
+     (it was 190px of mono, which truncated "2 · Entities, attrib…"). */
+  --bar: 3.25rem;
+  --rail: 264px;
+  /* the gutter between the rail and the content, and the page's right margin */
+  --gutter: clamp(1.75rem, 2.6vw, 3.25rem);
+  /* the rail -> content gap, split off from --gutter so .lab's two columns keep
+     their wide gutter while the page chrome sits close to the content */
+  --content-gap: clamp(1rem, 1.4vw, 1.5rem);
+  --edge: clamp(1.25rem, 3vw, 3.5rem);
+  /* tile elevation — soft, straight-down, dark-teal @18% (Day1). See law 3. */
+  --tile-shadow: 0 3px 11px rgba(15, 46, 51, .18);
+  /* hairline: table row rules and the section divider. Light mode used --ground
+     for table rules, i.e. a rule *lighter* than the tile it sits on (1.07:1) —
+     a gap, not a rule. */
+  --rule: #d3e0dd;
+
+  /* interactive states */
+  --focus-ring: var(--accent-ink);
+  --hover-line: var(--muted);
+  --disabled-opacity: .45;
+  /* the accent used as *text* (law 1). Light grounds take the ink twin; every
+     dark surface below redeclares it to the fill, so an .eyebrow anywhere
+     inside one is right by inheritance — same mechanism as --focus-ring.
+     The slide builder already does this: _eyebrow(..., color="accent"). */
+  --eyebrow-ink: var(--accent-ink);
+
+  /* dim *text* on dark grounds (nav links, the masthead breadcrumb). AA at
+     5.51 on --dark #0f2e33 and 4.59 on dark-mode --dark #123c42. Was #9aa3ad,
+     a neutral blue-gray left over from the pre-teal palette and the only
+     member of that hue family; #7fa8a4 is the slide theme's "sub_dark", so
+     one value now serves both surfaces (costs 0.12 of ratio). */
+  --nav-dim: #7fa8a4;
+}
+
+/* Dark mode. Not a mechanical swap: flipping --ground/--tile alone loses every
+   elevation cue the light theme gets for free.
+     · --tile went #212226 → #24262b, which takes the step off the ground from
+       ΔL* 4.0 to 5.9 — matching light mode's 6.0, so a card is the same amount
+       of "raised" in both modes. It cannot be pushed much further without
+       washing tiles out, so --tile-shadow is still a 1px hairline ring plus a
+       heavier, truly-black drop shadow. Law 3, dark-mode form. --muted on the
+       new tile measures 5.04 (was 5.29) — still AA.
+     · --dark (nav rail, hero cards, .mcq .q) moves *up* in luminance, not down:
+       at #0f2e33 it was 1.21:1 against the #191a1c ground and dissolved into it.
+       #123c42 is 1.45:1 — and going darker, e.g. #0d2528, measures 1.09:1, i.e.
+       worse. On dark grounds higher elevation is lighter. Ink checked on the new
+       rail: --ink-dark 10.15, --accent 5.30, --nav-dim 4.59, --accent-ink 6.44.
+     · color-scheme is declared so the UA gives us dark scrollbars, caret,
+       selection and form widgets instead of light ones.
+   The two blocks below must stay identical. Editor panels are unchanged by
+   design — a code surface is already dark in both modes. */
+@media (prefers-color-scheme: dark) {
+  :scope {
+    color-scheme: dark;
+    --ground: #191a1c; --tile: #24262b; --dark: #123c42;
+    --ink: #e8e7e3; --muted: #96958f;
+    --accent-ink: #2dd4bf;
+    --ok-ink: #4ade80; --ok-wash: #143221;
+    --bad-ink: #fca5a5; --bad-wash: #341b1b;
+    --warn-ink: #fcd34d; --warn-wash: #33290f;
+    --focus-ring: var(--accent);
+    --rule: #34373d;
+    --tile-shadow: 0 0 0 1px #3a4045, 0 4px 14px rgba(0, 0, 0, .55);
+  }
+}
+:root[data-theme="dark"] :scope {
+  color-scheme: dark;
+  --ground: #191a1c; --tile: #24262b; --dark: #123c42;
+  --ink: #e8e7e3; --muted: #96958f;
+  --accent-ink: #2dd4bf;
+  --ok-ink: #4ade80; --ok-wash: #143221;
+  --bad-ink: #fca5a5; --bad-wash: #341b1b;
+  --warn-ink: #fcd34d; --warn-wash: #33290f;
+  --focus-ring: var(--accent);
+  --rule: #34373d;
+  --tile-shadow: 0 0 0 1px #3a4045, 0 4px 14px rgba(0, 0, 0, .55);
+}
+:root[data-theme="light"] :scope {
+  color-scheme: light;
+  --ground: #e6f0ee; --tile: #ffffff; --dark: #0f2e33;
+  --ink: #1d1d1f; --muted: #6b6b67;
+  --accent-ink: #017a63;
+  --ok-ink: #15803d; --ok-wash: #edfaf3;
+  --bad-ink: #b91c1c; --bad-wash: #fdf0f0;
+  --warn-ink: #a16207; --warn-wash: #fdf6e3;
+  --focus-ring: var(--accent-ink);
+  --rule: #d3e0dd;
+  --tile-shadow: 0 3px 11px rgba(15, 46, 51, .18);
+}
+
+/* ---- code surfaces: dark, by choice ----------------------------------------
+   The GitHub Dark palette these surfaces used to carry unconditionally. It is now
+   opt-in: Settings ▸ Appearance ▸ Code blocks writes is302.codetheme, and the
+   pre-paint script in every page's <head> stamps data-code-theme before first
+   paint, the same way data-theme is handled.
+
+   Deliberately keyed on its own attribute and NOT on data-theme or
+   prefers-color-scheme. Code surface and page theme are separate choices here:
+   the surfaces were dark in both page themes before this, so tying them together
+   now would take the option away from exactly the readers who want dark code on a
+   light page, which is the pairing the site shipped for its whole life.
+
+   Every token set in :scope's code-surface group is set again here. A token defined
+   in one block and not the other is the bug this pairing exists to prevent — it
+   would inherit a light value onto a dark ground, or the reverse. */
+:root[data-code-theme="dark"] :scope {
+  /* Measured on this --editor (#0d1117), browser-computed at render time:
+       --comment 6.15   --kw 7.5   --type 9.7   --code-str 12.3   --ink-code 12.3
+     All AA, and the floor here (comments) is higher than the light block's floor. */
+  --editor: #0d1117;
+  --editor-input: #161b22;
+  --editor-line: #30363d;
+  --ink-code: #c9d1d9;
+  --kw: #ff7b72; --type: #79c0ff; --comment: #8b949e;
+  --code-str: #a5d6ff; --code-fn: #d2a8ff; --code-invalid: #ffa198;
+}
+
+/* ---- base ---- */
+* { box-sizing: border-box; }
+/* The UA gives [hidden] `display: none`, but any rule here that sets `display`
+   outranks it — .lesson h2.section-label is `display: flex`, so hiding one with
+   the attribute silently did nothing and left an empty dark band over a hidden
+   card. This is the standard reset; !important because the whole point is to
+   beat a component's own display. */
+[hidden] { display: none !important; }
+/* --text-md, not a literal 16px: body size is the anchor the rest of the scale
+   is quoted against, so it has to be the token or the token silently diverges
+   from what the page actually renders (it did — --text-md had zero uses). */
+:scope { margin: 0; background: var(--ground); color: var(--ink); font: var(--text-md)/1.55 system-ui, "Segoe UI", sans-serif; }
+code, pre, .mono { font-family: ui-monospace, Consolas, monospace; }
+a { color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* Law 1 applied to the focus ring: a dark ground takes the accent *fill*, never the
+   ink twin. Redeclaring the token on the dark containers means every focusable
+   descendant inherits the right one — no per-control rules.
+   What matters is the ground behind the *ring*, not the control's own background:
+   outline-offset paints it outside the border box. Measured --accent-ink / --accent:
+   --dark 2.72 / 6.36 · --editor 3.57 / 8.36 · --ground 4.95 / 2.11 · --tile 4.64 / 1.98.
+   Deliberately absent: pre.codeblock and .sqlbox. Both are dark surfaces, but their
+   rings land on --ground and --tile respectively, where the ink twin is the passing
+   color and the fill would drop them to ~2:1.
+   Law 4 changed the membership, not the rule: .card.dark and .mcq .q are gone
+   because those grounds are gone, and .masthead is here because it is a --dark
+   ground that holds real controls (breadcrumb links, the home page's two CTAs).
+   Still deliberately absent, for the same offset-outline reason as the code
+   surfaces: .lesson h2.section-label. It is a --dark band only ~34px tall with a
+   4px inset, so a 2px ring offset 2px from a child would straddle its edge onto
+   --ground. It holds nothing focusable today; if it ever does, give the child
+   its own ring rather than adding the band here. */
+.topbar, .sidenav, .masthead, .copy-btn, .skip-link { --focus-ring: var(--accent); }
+/* Law 1 for accent *text*. Unlike the focus ring this follows the ground the
+   text is painted on, not the ground behind an offset outline, so the two code
+   surfaces belong here even though they are excluded above — and the section
+   band belongs here even though it is excluded above. Two different lists on
+   purpose; they answer two different questions. */
+.topbar, .sidenav, .masthead, .lesson h2.section-label, .skip-link, pre.codeblock, .sqlbox { --eyebrow-ink: var(--accent); }
+button { font: inherit; cursor: pointer; }
+
+/* :active — pressed feedback across the whole control matrix, not just Run.
+   Filled/bordered controls dim; a filter on a transparent text control is
+   invisible, so those go to the accent (dark grounds) or fade (light). */
+button.run:active, .copy-btn:active, .opt:active, .chip:active,
+.nav-toggle:active, .drawer-close:active { filter: brightness(.95); }
+.topbar nav a:active, .sidenav a:active, .sidenav summary:active { color: var(--accent); }
+.lesson a:active { opacity: .7; }
+
+/* visually-hidden utility + the skip link that uses it (first child of <body>) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link:focus { position: fixed; top: .5rem; left: .5rem; z-index: 30; width: auto; height: auto; clip: auto; margin: 0; padding: .5rem .9rem; background: var(--dark); color: var(--ink-dark); }
+button:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
+/* disabled-because-busy is not disabled-because-forbidden. A control that is
+   loading or running ("Starting Postgres…") is temporarily unavailable, not
+   off-limits, so it must not claim "not allowed". Scripts that disable a
+   control while it works should set aria-busy="true" alongside; the treatment
+   lives here so pages stop hand-patching the cursor. */
+button[aria-busy="true"], button:disabled[aria-busy="true"] { cursor: progress; }
+
+.eyebrow { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs); letter-spacing: .1em; text-transform: uppercase; color: var(--eyebrow-ink); }
+
+/* ---- top bar (section-nav rail, horizontal) ----
+   Fixed height, because the left rail hangs off it: the two are one continuous
+   dark chrome running down the left and across the top, and a bar that changed
+   height would leave a seam. */
+.topbar { background: var(--dark); color: var(--ink-dark); display: flex; align-items: center; gap: clamp(1rem, 2.5vw, var(--s6)); min-height: var(--bar); padding: 0 var(--edge) 0 var(--s4); position: sticky; top: 0; z-index: 5; }
+.topbar .brand { font-size: var(--text-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.topbar nav { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; font-size: .8125rem; margin-left: auto; }
+.topbar nav a { color: var(--nav-dim); text-decoration: none; white-space: nowrap; padding: .35rem 0; }
+.topbar nav a:hover { color: var(--ink-dark); }
+.topbar nav a.now { color: var(--accent); }
+.topbar nav a.now::before { content: "▍ "; }  /* top nav = bar */
+/* An icon entry in the bar (Settings). It keeps the ▍ marker like every other
+   item — the marker law is about which rail you are in, not about whether the
+   label is a word — and the glyph inherits currentColor, so "current" costs no
+   extra rule. 34px of box, not 18px of glyph: WCAG 2.2 §2.5.8 wants 24×24 and a
+   bare icon misses it. The name lives on aria-label; the <svg> is aria-hidden. */
+.topbar nav a.navicon { display: inline-flex; align-items: center; gap: 0; min-width: 34px; height: 34px; padding: 0; }
+.topbar nav a.navicon svg { display: block; }
+/* Sign in / sign out, injected by auth.js after the nav. A control, not a
+   destination, so it is a <button> and takes no ▍ marker — the marker law is
+   about which nav rail you are in. It sits outside .topbar nav deliberately:
+   the nav is fixed site furniture rendered from one array in nav.js, and auth is
+   optional and allowed to be absent. Nothing here paints a new dark ground; the
+   bar is already --dark and this inherits it (theme law 4). */
+.authnav { display: flex; align-items: center; gap: .55rem; margin-left: 1.4rem; }
+.authnav .authwho { font-size: var(--text-xs); color: var(--nav-dim); max-width: 14ch;
+                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.authnav .authbtn { background: none; border: 1px solid var(--dark-line); color: var(--nav-dim);
+                    font: inherit; font-size: .8125rem; line-height: 1; white-space: nowrap;
+                    padding: .45rem .7rem; border-radius: var(--radius); cursor: pointer;
+                    min-height: 34px; }
+.authnav .authbtn:hover { color: var(--ink-dark); border-color: var(--accent); }
+/* Below 700 the four global links have already left for the drawer (see the
+   breakpoint block further down), so the bar carries ☰ + brand + this control —
+   and that still overflowed a 360px phone by ~50px, because the brand alone is
+   232px of nowrap uppercase tracking and nothing else in the row could give. The
+   button was pushed off the right edge entirely: the one control on the page that
+   has to be reachable from everywhere was reachable only by scrolling the document
+   sideways. Three rules, and none of them deletes the brand or the button:
+     · the name beside the button goes — it is the least of the three, and the
+       button's title attribute still says who is signed in;
+     · the 1.4rem margin goes with the nav links it was separating this from, and
+       becomes an auto margin, so the control sits at the right edge of the bar
+       here exactly as it does above 700 (where .topbar nav's own auto margin puts
+       it there);
+     · the brand is allowed to shrink to an ellipsis rather than force the bar
+       wider than the screen. Hiding it outright was the other option — the
+       precedent is the line above — but once the links are in the drawer the
+       brand is the bar's only word, and "is 302 · database…" still says which
+       course you are standing in. It only truncates below ~400px; at 700 there
+       is room to spare and the rule costs nothing. */
+@media (max-width: 700px) {
+  .authnav .authwho { display: none; }
+  .authnav { margin-left: auto; }
+  /* min-width:0 is the load-bearing half: a flex item will not shrink past its
+     min-content width, and white-space:nowrap makes that the whole 232px. */
+  .topbar .brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+/* in the drawer it is a labelled row like the rest of the list */
+.sidenav .global a svg { vertical-align: -.2em; margin-right: .45rem; }
+
+/* ---- the sign-in dialog ----
+   Opened by the .authnav button above, on whatever page you are standing on. It
+   used to be a section on settings.html and a navigation away from your place in
+   the course; it is a panel now, and the page you were reading is still behind
+   it. auth.js injects it for the same reason it injects the button — a page whose
+   auth never loaded must not render a login form that cannot sign anyone in — and
+   its CSS lives here rather than in one page's <style> block because every page
+   carries it. Global chrome, like the bar it hangs off.
+
+   Native <dialog> + showModal(), and that choice is doing real work: the top layer
+   (so it clears the sticky bar's z-index 5 and the drawer's 20 without joining
+   that stack at all), ::backdrop, inert-ing the rest of the document, Escape, focus
+   containment, and focus restored to the opener on close. None of it is hand-rolled
+   and none of it should be. The one piece still scripted is the backdrop *click*,
+   because the `closedby` attribute that would declare it is not Baseline yet —
+   showModal() itself has been since March 2022. See auth.js for that half.
+
+   SURFACE: --tile, not --dark. Law 4 licenses the dark ground for navigation chrome
+   and for the start of a section, and a dialog is neither — it is a panel floating
+   over a page, so it takes the card's surface and the card's elevation. The
+   ::backdrop carries the same rgba(0,0,0,.5) the drawer's .backdrop does, so the
+   site's two dimmed states read as one device rather than two.
+
+   PROPORTIONS: a login card, not a dense settings panel — one ~24rem column, real
+   padding, and full-width controls stacked in the order you use them: the primary
+   action, a labelled rule, then the email alternative. */
+.authmodal { width: min(24rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);
+             padding: 0; overflow: hidden; background: var(--tile); color: var(--ink);
+             border: 0; border-radius: var(--radius); box-shadow: var(--tile-shadow); }
+.authmodal::backdrop { background: rgba(0, 0, 0, .5); }
+/* The scroll is on the inner box, never on the <dialog> itself. Two reasons: the
+   dialog element is what the backdrop hit-tests as (that is the whole mechanism
+   behind the click-outside test), so a scrollbar painted on it would be a strip
+   that dismisses the modal when you grab it; and the padding has to travel with
+   the content. `inherit` takes the computed max-height above instead of restating
+   the calc, so the two can never drift. */
+.authmodal-inner { max-height: inherit; overflow-y: auto; padding: clamp(1.5rem, 5vw, 2.25rem); }
+/* ✕. A direct child of the dialog, not of the scrolling box, so it cannot scroll
+   away from the reader who needs it. 34px of box for WCAG 2.2 §2.5.8, like the
+   drawer's close and the gear; the glyph is decoration and the name is an
+   aria-label. */
+.authmodal-close { position: absolute; top: .4rem; right: .4rem; z-index: 1;
+                   background: none; border: 0; color: var(--muted);
+                   font-family: ui-monospace, Consolas, monospace; font-size: 1.15rem;
+                   line-height: 1; min-width: 34px; min-height: 34px; padding: 0; }
+.authmodal-close:hover { color: var(--ink); }
+.authmodal .eyebrow { display: block; }
+.authmodal h2 { font-size: var(--text-lg); font-weight: 700; line-height: 1.25;
+                letter-spacing: -.012em; margin: var(--s2) 0 var(--s3); }
+.authmodal p { margin: 0 0 var(--s4); font-size: var(--text-sm); color: var(--muted); max-width: none; }
+/* The two actions: stacked, full width, mono — the shape a login page has, in the
+   type the site already uses for controls. */
+.authmodal button.go, .authmodal button.alt {
+  display: block; width: 100%; border-radius: var(--radius); padding: .7rem 1rem;
+  font-family: ui-monospace, Consolas, monospace; font-weight: 700;
+  font-size: var(--text-sm); letter-spacing: .02em; }
+/* primary — the mint block that means "run this" everywhere else on the site */
+.authmodal button.go { background: var(--accent); color: var(--accent-on); border: 0; }
+.authmodal button.go:hover { filter: brightness(1.06); }
+/* the alternative — an outlined twin, so there is one primary action and one way
+   round it rather than two equal blocks. Same reasoning the home page's hero used
+   for its pair. --accent-ink is 5.30 on --tile; --hover-line (--muted) is 4.69, so
+   the control has a visible edge at rest and a different one on hover. */
+.authmodal button.alt { background: none; color: var(--accent-ink); border: 1px solid var(--hover-line); }
+.authmodal button.alt:hover { border-color: var(--accent-ink); }
+.authmodal button.go:active, .authmodal button.alt:active { filter: brightness(.95); }
+/* the "or" rule — the label sits *in* the line, which is what says the two blocks
+   above and below it are alternatives rather than steps. --muted is 5.35 on
+   --tile; the hairlines are --rule, the same one the tables use. */
+.authmodal-or { display: flex; align-items: center; gap: var(--s3); margin: var(--s4) 0;
+                font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs);
+                letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.authmodal-or::before, .authmodal-or::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--rule); }
+/* A real, visible <label>. A placeholder is not one: it vanishes the moment you
+   type, so the field loses its name exactly when you might want to check it, and
+   it is the example, not the name. Both are here and they say different things. */
+.authmodal label { display: block; font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em;
+                   text-transform: uppercase; color: var(--muted); margin-bottom: var(--s2); }
+/* 1rem is a floor, not a preference: an editable field under 16px makes iOS zoom
+   the page on focus and never zoom back — the same rule .sqlbox textarea keeps. */
+.authmodal input { display: block; width: 100%; font: inherit; font-size: 1rem;
+                   padding: .55rem .7rem; margin-bottom: var(--s3);
+                   background: var(--ground); color: var(--ink);
+                   border: 1px solid var(--rule); border-radius: var(--radius); }
+/* The status line ("check your email"). It is an aria-live region, so it stays in
+   the accessibility tree even while empty — a live region that is display:none
+   until it has something to say is a live region screen readers were not watching
+   when it spoke. Empty it only loses its margin. */
+.authmodal .authmodal-status { margin: var(--s4) 0 0; color: var(--ink); }
+.authmodal .authmodal-status:empty { margin: 0; }
+
+/* ---- the Sandbox's "Add a database" picker ----
+   Fifteen public databases, as a LIST and not a wall of cards. In a SQL course a
+   student chooses a database by its shape -- how many tables, how many ways to
+   join them, whether anything points back at itself -- so those are columns that
+   carry information, and the only decoration is the hairline between specimens.
+   A grid of identical tiles would have said the opposite: that they are
+   interchangeable and you pick on the picture.
+
+   It borrows .authmodal's chrome deliberately (--tile on a dimmed backdrop, scroll
+   on the inner boxes, ✕ outside the scroll) because this is the site's second
+   modal and a second look would be a second thing to keep in sync. Wider, because
+   five columns do not fit in 24rem. */
+.dbpick { width: min(46rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);
+          flex-direction: column; padding: 0; overflow: hidden;
+          background: var(--tile); color: var(--ink);
+          border: 0; border-radius: var(--radius); box-shadow: var(--tile-shadow); }
+/* [open], and that bracket is load-bearing. A <dialog> is hidden by the UA rule
+   `dialog:not([open]) { display: none }`, which ANY display declaration on the
+   element outranks -- a plain `display: flex` here left the closed dialog laid out
+   over the page, invisible but swallowing every click. .authmodal never hit this
+   because it does not set display at all. [measured 2026-10-02] caught by a test
+   that clicked the editor after closing the picker and was told the picker was in
+   the way. The three-part column (fixed head, scrolling list, fixed footer) needs
+   flex, so it is granted only while the dialog is open. */
+.dbpick[open] { display: flex; }
+.dbpick::backdrop { background: rgba(0, 0, 0, .5); }
+/* The head does not scroll: the filter and the slot count are what you steer by,
+   and a filter that scrolls off is a filter you lose while using it. */
+.dbpick-head { position: relative; flex: 0 0 auto; padding: var(--s4) clamp(1rem, 4vw, 1.75rem) var(--s3);
+               border-bottom: 1px solid var(--rule); }
+.dbpick-head h2 { font-size: var(--text-lg); font-weight: 700; line-height: 1.25;
+                  letter-spacing: -.012em; margin: 0 2rem var(--s3) 0; }
+/* 34px of target for WCAG 2.2 section 2.5.8, as the drawer close and the gear. */
+.dbpick-x { position: absolute; top: .4rem; right: .4rem; background: none; border: 0;
+            color: var(--muted); font-family: ui-monospace, Consolas, monospace;
+            font-size: 1.15rem; line-height: 1; min-width: 34px; min-height: 34px; padding: 0; }
+.dbpick-x:hover { color: var(--ink); }
+.dbpick-filter { display: block; }
+.dbpick-filter input { display: block; width: 100%; font: inherit; font-size: 1rem;
+                       padding: .55rem .7rem; color: var(--ink); background: var(--ground);
+                       border: 1px solid var(--rule); border-radius: var(--radius); }
+.dbpick-filter input:focus-visible { border-color: var(--accent-ink); }
+/* Beside the filter rather than next to the buttons: a limit you meet as an error
+   after choosing is a limit you were not told about. */
+.dbpick-slots { margin: var(--s2) 0 0; font-family: ui-monospace, Consolas, monospace;
+                font-size: var(--text-xs); color: var(--muted); max-width: none; }
+.dbpick-list { flex: 1 1 auto; overflow-y: auto; margin: 0;
+               padding: 0 clamp(1rem, 4vw, 1.75rem); list-style: none; }
+.dbpick-row { display: grid; align-items: baseline;
+              grid-template-columns: minmax(7rem, 1fr) auto auto auto minmax(5rem, auto);
+              grid-template-areas: "name shape rows size act" "teach teach teach teach act";
+              gap: var(--s1) var(--s3); padding: var(--s3) 0; border-top: 1px solid var(--rule); }
+.dbpick-list li:first-child { border-top: 0; }
+.dbpick-name  { grid-area: name; font-weight: 700; }
+/* The shape line is where the boldness is spent: it is the reason to pick one of
+   these over another, so it is the one run in the site's data face at full ink
+   while the counts beside it stay muted. */
+.dbpick-shape { grid-area: shape; font-family: ui-monospace, Consolas, monospace;
+                font-size: var(--text-xs); color: var(--ink); white-space: nowrap; }
+.dbpick-rows  { grid-area: rows; font-family: ui-monospace, Consolas, monospace;
+                font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
+/* Size is here because loading is not free -- 38 MB is a decision, not a detail. */
+.dbpick-size  { grid-area: size; font-family: ui-monospace, Consolas, monospace;
+                font-size: var(--text-xs); color: var(--muted); white-space: nowrap;
+                text-align: right; }
+.dbpick-teaches { grid-area: teach; margin: 0; font-size: var(--text-sm);
+                  color: var(--muted); max-width: 60ch; }
+.dbpick-row > .chip { grid-area: act; align-self: center; justify-self: end; }
+.dbpick-row > .chip:disabled { opacity: .45; cursor: default; }
+/* A loaded one is marked by its ground as well as by its button saying Remove:
+   state is never colour alone (theme law 2), and here it is not colour at all. */
+.dbpick-row.in { background: var(--ground); }
+.dbpick-row.in .dbpick-name::after { content: " — loaded"; font-weight: 400; color: var(--muted); }
+.dbpick-empty { padding: var(--s6) 0; color: var(--muted); font-size: var(--text-sm); }
+.dbpick-foot { flex: 0 0 auto; margin: 0; padding: var(--s3) clamp(1rem, 4vw, 1.75rem);
+               border-top: 1px solid var(--rule); font-size: var(--text-xs);
+               color: var(--muted); max-width: none; }
+/* At phone width five columns is three too many. Name and action on one line, the
+   counts under them, the sentence last -- the order you would read it aloud. */
+@media (max-width: 34rem) {
+  .dbpick-row { grid-template-columns: 1fr auto;
+                grid-template-areas: "name act" "shape shape" "rows size" "teach teach"; }
+  .dbpick-size { text-align: left; }
+}
+
+/* ---- layout: sidebar nav | content ----
+   Left-anchored, not centred in a 1360px box. Centring a fixed measure inside a
+   wide window is what stranded a ~640px column with a third of the viewport
+   empty beside it. The rail owns x=0 and everything else goes to the content
+   column.
+   Two tracks, not three. There used to be a third — aside.interact, a
+   page-level practice pane parked beside the whole lesson — and it was wrong in
+   both directions: it was sticky and taller than the viewport (so it pinned for
+   ~93% of the scroll and its lower half was unreachable), and it divorced the
+   query runner from the step that asks you to run something. The runner now
+   lives *inside* the section that uses it, as .lab below. Pages that never had a
+   pane (home, help, sandbox) carry a .plain modifier that is now a no-op
+   duplicate of these values; it is kept so those pages keep working untouched.
+   Measure is defended per block (.card p at 62ch, .measure, .callout p at 60ch),
+   not by starving the column. */
+.layout {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  column-gap: var(--content-gap);
+  row-gap: var(--s4);
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--edge) 3rem 0;
+  align-items: start;
+}
+.lesson { padding-top: clamp(1rem, 1.6vw, 1.5rem); max-width: 1280px; }
+/* the rail's dark runs the full height of the document, not just the height of
+   the nav box, so the chrome reads as one L instead of a dark card floating in
+   a margin. Painted on <body> so it also sits behind the footer. */
+@media (min-width: 881px) {
+  /* background-image, not the `background` shorthand: the shorthand would reset
+     background-color to transparent, and then --ground would exist only as a
+     gradient stop — invisible to anything that reads the computed background
+     colour (contrast tooling, forced-colors, a failed paint). The stripe is the
+     image; the ground stays a real colour underneath it. */
+  :scope { background-image: linear-gradient(to right, var(--dark) 0 var(--rail), transparent var(--rail)); background-repeat: no-repeat; background-attachment: fixed; }
+}
+
+/* sidebar nav — the slide theme's section-nav rail, vertical again */
+/* the rail's first label sits on the same line as the first thing in the content
+   column — same clamp as .lesson's top padding — so the two columns start
+   together instead of being offset by a token's worth of arbitrary padding. */
+.sidenav { position: sticky; top: var(--bar); height: calc(100dvh - var(--bar)); overflow-y: auto; overscroll-behavior: contain; background: var(--dark); border-radius: var(--radius); padding: clamp(1rem, 1.6vw, 1.5rem) var(--s4) var(--s6) var(--s6); }
+/* collapsible unit groups: native details/summary.
+   marker semantics — the left nav uses triangles, the top nav uses the bar:
+   muted ▸/▾ = collapsible state; the accent ▸ = you-are-here (this rail only).
+   the ▍ bar is reserved for the top bar's current item. */
+/* Two faces, two jobs. The unit headings stay mono/uppercase — they are labels
+   the system stamps on a group. The module links are set in the body face,
+   because they are titles a person wrote and they have to fit. Mono at .78rem
+   needed ~242px to set "2 · Entities, attributes, classes" and had 158px, so
+   every title in the rail ended in "…"; the sans face sets the same string in
+   ~200px and the rail is 264px wide now, so nothing is clipped and nothing is
+   guessed at. Wrapping is allowed rather than truncated — a hanging indent
+   keeps a second line under the title, not under the marker. */
+.sidenav details { margin-bottom: var(--s4); }
+.sidenav summary { cursor: pointer; list-style: none; font-family: ui-monospace, Consolas, monospace; font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; color: var(--nav-dim); line-height: 1.6; padding: .3rem 0 .3rem 1.1em; text-indent: -1.1em; }
+.sidenav summary::-webkit-details-marker { display: none; }
+.sidenav summary::before { content: "▸ "; color: var(--muted-dark); }
+.sidenav details[open] > summary { color: var(--ink-dark); }
+.sidenav details[open] > summary::before { content: "▾ "; }
+.sidenav summary:hover { color: var(--ink-dark); }
+.sidenav a { display: block; font-size: .8125rem; line-height: 1.45; color: var(--nav-dim); text-decoration: none; padding: .34rem 0 .34rem 2.05em; text-indent: -1em; }
+.sidenav a:hover { color: var(--ink-dark); }
+.sidenav a.now { color: var(--accent); font-weight: 600; }
+.sidenav a.now::before { content: "▸ "; }  /* left nav = triangle */
+/* an unpublished module. A <span>, not an <a href="#"> — a link that goes
+   nowhere is a promise the page can't keep, and a screen reader announces it as
+   a link like any other. State is carried by the SOON tag, not by colour (law 2);
+   the ink stays --nav-dim (5.51 on --dark, 4.59 in dark mode) because
+   --muted-dark is a 3:1 token for marks, not 4.5:1 running text. */
+.sidenav .soon { display: block; font-size: .8125rem; line-height: 1.45; color: var(--nav-dim); padding: .34rem 0 .34rem 2.05em; text-indent: -1em; }
+.sidenav .soon i { font-style: normal; font-family: ui-monospace, Consolas, monospace; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; margin-left: .4rem; }
+
+/* section sub-nav — the sections *inside* the module you're reading. Generated
+   at runtime by app.js from the lesson's h2.section-label headings, so it can
+   never drift from the content (nothing here is hand-maintained).
+   marker semantics, one level down and still in the triangle family: the module
+   keeps the solid accent ▸, the section you're in gets a hollow ▹ one indent
+   deeper. Filled = the module you're in, hollow = where you are inside it.
+   Still no ▍ — that stays reserved for the top bar. */
+.sidenav .sections { margin: .15rem 0 var(--s3); border-left: 1px solid var(--dark-line); margin-left: 1.55em; }
+.sidenav .sections a { position: relative; font-size: .75rem; line-height: 1.35; padding: .22rem 0 .22rem 1.6em; text-indent: 0; white-space: normal; }
+.sidenav .sections a[aria-current] { color: var(--accent); font-weight: 600; }
+.sidenav .sections a[aria-current]::before { content: "▹"; position: absolute; left: .45em; }
+
+/* drawer-only chrome: close ✕ and global links (mirror of the top bar) */
+.drawer-close { display: none; position: absolute; top: .6rem; right: .6rem; background: none; border: 0; color: var(--nav-dim); font-family: ui-monospace, Consolas, monospace; font-size: 1rem; line-height: 1; padding: .35rem .5rem; }
+.drawer-close:hover { color: var(--ink-dark); }
+.sidenav .global { display: none; }
+
+/* drawer toggle — hidden on wide screens */
+.nav-toggle { display: none; background: none; border: 1px solid var(--muted-dark); border-radius: var(--radius); color: var(--ink-dark); font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs); padding: .3rem .6rem; }
+.nav-toggle:hover { border-color: var(--nav-dim); }
+.backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 15; }
+.backdrop.show { display: block; }
+
+/* ---- where the rail becomes a drawer ----
+   880px, not 1100. Two things were wrong with 1100:
+     · The rail was widened 190px → 264px for module titles, and the breakpoint
+       never moved with it, so the drawer fired ~220px earlier than the layout
+       actually needed. Measured: at 881px the rail (264) + gutter (28) + edge
+       (26) leave the lesson 563px, which is a full measure; the column only gets
+       genuinely tight in the 700s. 880 also folds this into a breakpoint the
+       system already has — it is where the lab drops to one column.
+     · It hid the topbar links *and* pulled the rail off screen in the same
+       stroke, so between 1100 and 880 the page's entire navigation was one
+       hamburger. Those two are now separate decisions: the rail becomes a drawer
+       here, and the four global links stay in the bar until they genuinely stop
+       fitting (below). Whenever the rail is a drawer, the topbar is the
+       persistent nav — navigation is never *entirely* absent at any width. */
+@media (max-width: 880px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding-left: var(--edge); }
+  .nav-toggle { display: inline-block; }
+  /* visibility:hidden, not just the off-screen transform: a translated-away drawer
+     is still visible to the tab order, so a closed drawer used to hand a phone user
+     17 invisible stops before the page content. visibility is also the one property
+     that can be transitioned discretely, so the slide still animates (below). */
+  .sidenav { position: fixed; top: 0; bottom: 0; left: 0; height: auto; width: min(300px, 84vw); border-radius: 0 var(--radius) var(--radius) 0; transform: translateX(-105%); z-index: 20; overflow-y: auto; padding-top: 2.6rem; visibility: hidden; }
+  .sidenav.open { transform: none; visibility: visible; }
+  .drawer-close { display: block; }
+  .sidenav .global { display: block; border-bottom: 1px solid var(--dark-line); margin-bottom: var(--s3); padding-bottom: var(--s3); }
+  .sidenav .global a { padding-left: 1em; text-indent: -1em; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* hide only after the slide-out finishes; show immediately on the way in */
+    .sidenav { transition: transform .2s ease, visibility 0s linear .2s; }
+    .sidenav.open { transition: transform .2s ease, visibility 0s; }
+  }
+}
+/* The global links leave the bar only when they stop fitting. Measured widest
+   case (hamburger + brand + four links + gaps + edge padding) is ~594–610px, so
+   they hold comfortably at 768 and are dropped into the drawer below 700, where
+   the brand alone owns the bar. Above this the bar carries them even while the
+   rail is a drawer — that overlap is the point. */
+@media (max-width: 700px) { .topbar nav { display: none; } }
+/* minmax(0,1fr), not 1fr, on every .layout track: a bare 1fr is minmax(auto,1fr)
+   and can't shrink below the column's min-content, which pre.codeblock blows
+   past — that overflowed the whole document sideways on every phone. */
+
+/* ---- lesson column ---- */
+/* Display type is the page's one loud voice, so it is allowed to be loud: at
+   30–42px against 16px body it finally outranks everything under it, and the
+   tight leading and negative tracking are what make Arial Black read as a
+   chosen display face rather than as bold body text. */
+.lesson h1 { font-family: "Arial Black", "Helvetica Neue", system-ui, sans-serif; font-weight: 900; font-size: var(--text-xl); line-height: 1.04; letter-spacing: -.028em; margin: 0 0 var(--s6); text-wrap: balance; }
+
+/* ---- .masthead — law 4(b), rank 2: where the PAGE begins ----
+   Every page's opening block: the breadcrumb (module pages), the eyebrow, the
+   h1, and the standfirst .lead, on --dark. The home page's hero is the same
+   component with a heavier setting (.masthead.hero in index.html) — it always
+   was a --dark block, it just used to be the only one, which is why the
+   treatment read as "the home page is special" rather than "this is the top of
+   the hierarchy".
+   Why the page header is a *section start* and not decoration: the page is the
+   outermost section of the document, so the same signal that marks a section
+   inside it has to mark it too, or the ladder has a missing bottom rung. It is
+   the largest instance of the device, and that size difference is the only
+   thing separating rank 2 from rank 3 — one hue, one meaning, three sizes.
+   Ink here is fill-form throughout (law 1): --ink-dark for prose (12.18 light /
+   10.15 dark), --accent via --eyebrow-ink for the kicker (6.36 / 5.30), and
+   --nav-dim for the breadcrumb's static parts (5.51 / 4.59). */
+.masthead { background: var(--dark); color: var(--ink-dark); border-radius: var(--radius); padding: clamp(1.4rem, 3vw, 2.1rem) clamp(1.25rem, 3vw, 2rem) clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 var(--s6); }
+.masthead h1 { margin: 0; }
+/* the eyebrow directly above an h1 is a kicker, not a caption — it gets air
+   under it and none above, so the two read as one block. Module pages put a
+   breadcrumb above it, so it is not always the first child. */
+.masthead > .eyebrow { display: block; margin-bottom: var(--s3); }
+/* the standfirst. Promoted here from four near-identical page-CSS copies of
+   `.lesson > .lead`, which stopped matching the moment the lead moved inside
+   the masthead. --ink-dark is 12.18 on --dark (10.15 in dark mode), so a long
+   lead is comfortable at reading size. */
+.masthead .lead { color: var(--ink-dark); font-size: 1.0625rem; line-height: 1.62; max-width: 62ch; margin: var(--s4) 0 0; }
+.masthead code { color: var(--accent); }
+/* the breadcrumb is navigation, and it is now painted on nav ground, which is
+   where it always belonged. Law 1, measured on --dark: --accent-ink would be
+   2.72 so the links take --accent at 6.36, and --muted would be 2.31 so the
+   separators take --nav-dim at 5.51. */
+.masthead .crumb { color: var(--nav-dim); }
+.masthead .crumb a { color: var(--accent); }
+.masthead .crumb [aria-current] { color: var(--ink-dark); }
+/* Section headings inside a lesson. These are the anchors the sidebar's section
+   sub-nav is generated from, so they're a theme-level contract, not page CSS.
+   scroll-margin clears the sticky top bar when you jump to one.
+   Law 4(b), rank 3: this IS the "a section begins" device. Two previous passes
+   tried to carry that rank with marks on the light ground — first a hairline
+   above the label, then an accent square plus a hairline running to the column
+   edge. Both were the lightest thing in their neighbourhood: on the module page
+   the section starts were a 10px mint square and a 14px grey label, while the
+   loudest objects were a dark tile that happened to be the important pillar and
+   a dark tile that happened to be the good half of a comparison. The reader's
+   eye went to the wrong places, which is the bug this whole change is about.
+   So the label stops being a mark on the ground and becomes the ground: a
+   --dark band across the content column carrying the section name. The accent
+   square survives as the band's downstroke — it is the mint that means
+   "current" in both rails, so a reader who has learned it in the navigation
+   meets it again at every content boundary, which is the point. The ::after
+   hairline is gone: it existed to give the label something to reach the column
+   edge with, and the band does that itself now.
+   Type is unchanged (mono/uppercase eyebrow family at --text-sm, bold) — the
+   rank moved into the ground, not into the type scale. Ink goes to --ink-dark
+   (12.18 on --dark, 10.15 in dark mode), which also overrides the .eyebrow
+   these headings; --eyebrow-ink is redeclared to the fill up top so anything
+   nested inside is right by inheritance. */
+.lesson h2.section-label { display: flex; align-items: center; gap: var(--s3); background: var(--dark); color: var(--ink-dark); border-radius: var(--radius); font-size: var(--text-sm); font-weight: 700; letter-spacing: .14em; padding: .55rem var(--s4); margin: 3.5rem 0 var(--s4); scroll-margin-top: calc(var(--bar) + 1.25rem); }
+.lesson h2.section-label::before { content: ""; flex: none; width: .5rem; height: .5rem; background: var(--accent); }
+.lesson > h2.section-label:first-of-type,
+.lesson > .lsection:first-of-type > summary > h2.section-label { margin-top: 2.5rem; }
+/* .lsection — a whole section folded under its band (unit2-module3). The band is the
+   summary; a + or − at its right end says which way it will go. */
+.lsection > summary { list-style: none; cursor: pointer; }
+.lsection > summary::-webkit-details-marker { display: none; }
+.lsection > summary > h2.section-label::after { content: "−"; margin-left: auto; font-family: ui-monospace, Consolas, monospace; font-size: var(--text-lg); line-height: 1; }
+.lsection:not([open]) > summary > h2.section-label::after { content: "+"; }
+.lsection:not([open]) > summary > h2.section-label { margin-bottom: 0; }
+/* A block whose only job is a paragraph gets a box the width of that paragraph.
+   Full width belongs to blocks that actually compose — a grid, a table, a hero,
+   a pair — because a 1200px banner holding a 550px paragraph is the same
+   stranded-measure problem as the old layout, just one level down. Opt-in, not
+   automatic: the same component is correctly full width when it holds a
+   two-column list or a run of table rows. */
+.measure { max-width: 44rem; }
+.card { background: var(--tile); border-radius: var(--radius); box-shadow: var(--tile-shadow); padding: clamp(1.1rem, 2.2vw, 1.5rem) clamp(1.15rem, 2.4vw, 1.7rem); margin-top: var(--s3); }
+/* h2 *and* h3: a card heading inside a labelled section is an h3 so the document
+   outline nests under the section label (which is the h2). Same component, so
+   the same type — the level is a semantic fact, not a size. */
+.card h2, .card h3 { font-size: var(--text-lg); font-weight: 700; line-height: 1.25; letter-spacing: -.012em; margin: 0 0 .5rem; }
+.card p { margin: .35rem 0; max-width: 62ch; }
+/* ---- .card.feature — the emphasis surface, replacing .card.dark ----
+   "This one matters more" and "this is where a section starts" are two
+   different claims, and .card.dark was making the second one every time it
+   meant the first (law 4). The heavier setting survives exactly as it was —
+   the old rule's own comment said "weight is padding and fill", and the padding
+   half of that is untouched; only the fill leaves.
+   What replaces it is an accent left edge, which is not a new invention: the
+   theme already marks a block as notable with a 3px accent edge in .checkpoint,
+   .quote and .goalstrip, so a featured card joins a family a reader has already
+   met three times rather than learning a fourth mark. Second cue on the heading
+   (law 2's habit, applied to emphasis): --accent-ink, 5.30 on --tile, AA as
+   body text and well past the 3:1 large-text floor at --text-lg.
+   The 3px accent edge and the 4px state edge below are a deliberate pair:
+   accent = "look here", a state colour = "this is good/bad".
+   The edge itself is 2.26 on --tile, under 1.4.11's 3:1 — the same value the
+   .checkpoint / .quote / .goalstrip edges have always had. It is legitimate
+   because it is never the sole carrier: the heading ink moves with it, and
+   nothing about a featured card is a control state. Stated, not hidden. */
+.card.feature { border-left: 3px solid var(--accent); padding: clamp(1.3rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2rem); }
+/* ":is(...)" twice on purpose: a featured card is usually also a .sub, and then
+   its heading is one level down inside the <summary>. Both forms stay direct
+   descendants of the card, so this never reaches a heading in nested content. */
+.card.feature > :is(h2, h3),
+.card.feature > summary > :is(h2, h3) { color: var(--accent-ink); }
+
+/* ---- .card.no / .card.yes — the WITHOUT/WITH counter-example pair ----
+   The course's core teaching device: bad data accepted, then the same data
+   refused. It used to be carried by light-vs-dark, which is the wrong axis
+   twice over — it is the hierarchy signal (law 4), and light-vs-dark does not
+   say *which* one is the good one, so the reader had to read the caption to
+   find out. This is state, so law 2 owns it: a wash, a 4px state border, and a
+   status glyph on the heading, which is the same three-part treatment .callout
+   has used all along. The glyph is what makes it survive the squint and what
+   makes it legible without colour at all.
+   Legibility, against what it replaces: the dark tile gave the WITH side
+   --ink-dark at 12.18 and --accent headings at 6.36, but it said "important",
+   not "correct" — the reader had to reach the caption to learn which half was
+   which. The wash gives every run *more* contrast than the dark tile did
+   (15.68 vs 12.18 for body), and the ✓ / ✗ carries the meaning with no colour
+   at all, which the old treatment could not do in greyscale.
+   Measured, on the washes these tiles now carry:
+     --ink on --ok-wash 15.68 / --bad-wash 15.15   (body + table cells)
+     --ok-ink on --ok-wash 4.67 · --bad-ink on --bad-wash 5.82   (heading, cap)
+     --muted on --ok-wash 4.99 / --bad-wash 4.82   (.dtable th)
+     --bad-ink on --ok-wash 6.03   (the refused row inside the WITH tile — the
+                                    single most important cell in the module)
+   The 4px edges are 2.12 (--ok) / 2.49 (--bad) on their own washes, which is
+   why law 2 requires the glyph and the ink alongside and why the border is
+   never asked to carry the state alone. Same numbers .callout has always had. */
+.card.no, .card.yes { border-left: 4px solid; }
+.card.no  { background: var(--bad-wash); border-left-color: var(--bad); }
+.card.yes { background: var(--ok-wash);  border-left-color: var(--ok); }
+.card.no  > :is(h2, h3), .card.no  > summary > :is(h2, h3) { color: var(--bad-ink); }
+.card.yes > :is(h2, h3), .card.yes > summary > :is(h2, h3) { color: var(--ok-ink); }
+.card.no  > :is(h2, h3)::before, .card.no  > summary > :is(h2, h3)::before  { content: "✗ "; font-family: ui-monospace, Consolas, monospace; }
+.card.yes > :is(h2, h3)::before, .card.yes > summary > :is(h2, h3)::before { content: "✓ "; font-family: ui-monospace, Consolas, monospace; }
+
+/* ---- .sub — a collapsible subsection. The level below the section band. ----
+   Law 4 gives the reader a signal for "a section begins"; this gives them the
+   rank under it. A section header is always visible — it is the map, and a map
+   you can fold away is not a map — so the collapsing happens one level down, on
+   the titled blocks inside a section.
+   WHAT COUNTS AS A SUBSECTION, so this can never be "applied randomly" the way
+   the dark ground was. A subsection is a **titled card sitting directly in the
+   lesson flow**. Three consequences, all mechanical:
+     · A card with no heading of its own is not one — the section band is
+       already its title and there would be nothing to put in the <summary>
+       (index.html's outcomes list is the case).
+     · A card that is a *member of a set* is not one: .tiles, .pair and
+       .compare cells, and the numbered .step blocks in a lab. The set is the
+       unit, not the member — collapsing one cell of a 3-up row leaves a ragged
+       row, and collapsing the WITH half of a WITHOUT/WITH pair destroys the
+       comparison. If a set ever needs folding, fold the set.
+     · Everything else that qualifies is one, including the single card that is
+       a whole section's content and including .card.checkpoint. Consistency is
+       the requirement: two cards that look the same must behave the same.
+   Native <details>/<summary>. No script, no dependency, keyboard-operable for
+   free, and the summary's focus ring lands on --tile where the default
+   --focus-ring (the ink twin) is the passing colour — so this needs no entry in
+   either of the token-scoping lists up top.
+   MARKER. The rails own the triangles (▸/▾ = collapsible state, accent ▸ = you
+   are here, ▹ = the section you're in) and the top bar owns ▍. A content
+   disclosure gets +/− instead: unmistakably a disclosure, and it cannot be
+   confused with a you-are-here mark, which is the failure mode a fourth
+   triangle would have introduced. Mono, --muted (5.35 on --tile), brightening
+   to --ink (16.83) on hover, and it is never the sole carrier of state —
+   aria-expanded is on the summary for free.
+   DEFAULT OPEN, always. A student must never have to click to find out that
+   content exists; folding is for tidying a page you have already read. */
+.sub > summary { display: flex; align-items: baseline; gap: var(--s3); cursor: pointer; list-style: none; padding: .1rem 0; }
+.sub > summary::-webkit-details-marker { display: none; }
+/* set at the heading's size, not the summary's. The marker is baseline-aligned
+   with the title, and a glyph whose whole business is a horizontal stroke at
+   mid-x-height lands visibly below the title's optical centre if it is set two
+   steps smaller — it read as a stray dash rather than a control. Same size,
+   same line-height as .card h2/h3, so the two share a centre. */
+.sub > summary::before { content: "+"; flex: none; width: .8em; font-family: ui-monospace, Consolas, monospace; font-size: var(--text-lg); line-height: 1.25; font-weight: 700; color: var(--muted); }
+.sub[open] > summary::before { content: "−"; }
+.sub > summary:hover::before { color: var(--ink); }
+.sub > summary > :is(h2, h3) { margin: 0; }
+/* a trailing eyebrow in the summary (the checkpoint's "1 of 3") goes to the far
+   end — this is what .ck-head's justify-content: space-between used to do, and
+   it survives the marker being added as a third flex child. */
+.sub > summary > .eyebrow { margin-left: auto; }
+/* the gap under the title only exists when there is something under it */
+.sub[open] > summary { margin-bottom: var(--s3); }
+pre.codeblock { background: var(--editor); color: var(--ink-code); border: 1px solid var(--editor-line); border-radius: var(--radius); padding: var(--s4) 1.2rem; overflow-x: auto; font-size: var(--text-sm); line-height: 1.6; margin: var(--s3) 0 0; }
+.k { color: var(--kw); } .t { color: var(--type); } .c { color: var(--comment); } .g { color: var(--accent); }
+
+/* ---- lesson blocks promoted out of page CSS (they had 3–7 uses apiece on the
+   first module alone, so they were theme components being maintained per page).
+   Left site-local on purpose: .tiles, .goalstrip and .quote — one page each. */
+
+/* outcome / takeaway list: marker instead of a bullet, .done flips it to a check */
+.goals { list-style: none; margin: .5rem 0 0; padding: 0; }
+.goals li { padding: .28rem 0 .28rem 1.6rem; position: relative; max-width: 66ch; }
+.goals li::before { content: "▸"; position: absolute; left: .3rem; color: var(--accent-ink); }
+.goals.done li::before { content: "✓"; color: var(--ok-ink); }
+/* .card.dark's law-1 patches for these markers are gone with the surface. The
+   ▸ stays on --accent-ink (5.30 on --tile) and the ✓ on --ok-ink (5.02). */
+
+/* numbered procedure step: accent numeral + body. :scope The numeral is the one place
+   on the page where order is real information, so it is set large enough to be
+   scanned down the left edge rather than read. */
+.step { display: flex; gap: var(--s4); margin-top: var(--s6); }
+.step .n { flex: none; width: 2.25rem; height: 2.25rem; background: var(--accent); color: var(--accent-on); font-weight: 700; font-size: 1.0625rem; font-family: ui-monospace, Consolas, monospace; display: flex; align-items: center; justify-content: center; }
+.step .sbody { flex: 1; min-width: 0; }
+.step h3 { margin: .2rem 0 .4rem; font-size: 1.0625rem; line-height: 1.3; }
+/* Inside a lab a step is a *gate*, not an item in a list: read it, load it, run
+   it, watch the schema move, then go on. So each one gets a closed edge and its
+   own air, and the run of six reads as six stops rather than one long column of
+   code. Structural only — the numeral and the body are unchanged. */
+.lab-steps .step { margin-top: 0; padding: var(--s4) 0 var(--s6); border-top: 1px solid var(--rule); }
+.lab-steps .step:first-child { border-top: 0; padding-top: 0; }
+.lab-steps .step:last-child { padding-bottom: var(--s4); }
+
+/* side-by-side counter-example pair. minmax(0,1fr), not 1fr: these hold .dtable,
+   whose min-content width can exceed the track and push the column sideways. */
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); margin-top: var(--s3); }
+@media (max-width: 640px) { .compare { grid-template-columns: minmax(0, 1fr); } }
+/* caption under an example: .no = this is what goes wrong, .yes = this is the fix.
+   .cap.yes was on --accent-ink, i.e. the brand, which law 2 reserves for brand
+   and not for "it worked" — the same mistake .dbok had. It is --ok-ink now, so
+   the caption agrees with the tile it sits under instead of introducing a third
+   colour into a two-state comparison. 4.67 on --ok-wash, 5.02 on --tile. */
+.cap { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs); margin-top: var(--s2); }
+.cap.no { color: var(--bad-ink); }
+.cap.yes { color: var(--ok-ink); }
+
+/* ---- copy button (web only — clipboard needs JS; see the .copy-btn handler
+   in preview.html. No slide analog: a generated .pptx can't reach the clipboard
+   without VBA / an add-in). Wrap a .codeblock in .codewrap and drop a button in. */
+.codewrap { position: relative; }
+.copy-btn { position: absolute; top: var(--s2); right: var(--s2); background: var(--editor-line); color: var(--ink-code); border: 1px solid transparent; border-radius: var(--radius); font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs); padding: .2rem .55rem; cursor: pointer; opacity: .75; }
+.copy-btn:hover { opacity: 1; border-color: var(--muted-dark); }
+.copy-btn.copied { color: var(--accent); border-color: var(--accent); opacity: 1; }
+/* more than one action on a code block (Copy + "Load into editor"). Two
+   absolutely-positioned buttons would stack on each other, so the corner becomes
+   one flex row and the buttons go back to static flow inside it. */
+.codetools { position: absolute; top: var(--s2); right: var(--s2); z-index: 1; display: flex; gap: var(--s2); }
+.codetools .copy-btn { position: static; }
+/* One button in the corner overlaps a little code and everyone survives; a row
+   of two covers most of the first line, and in the lab that first line is
+   usually CREATE TABLE. So a block with a tools row buys itself a top gutter. */
+.codetools + pre.codeblock { padding-top: 2.6rem; }
+/* the primary action on a code block — it puts the code somewhere, rather than
+   just copying it. --accent-on on --accent is 6.98:1. */
+.copy-btn.primary { background: var(--accent); color: var(--accent-on); opacity: 1; font-weight: 700; }
+.copy-btn.primary:hover { border-color: var(--accent-on); }
+
+/* ---- callouts (semantic; law 2: border + icon + text carry the state,
+   never color alone). Mirrors the slide theme's _callout / add_callout_slide.
+   Markup: <div class="callout warn"><span class="ico"></span>
+             <div class="body"><b>Heading</b><p>Body</p></div></div> */
+.callout { display: flex; gap: var(--s3); align-items: flex-start; background: var(--tile); border-left: 4px solid var(--muted); border-radius: var(--radius); box-shadow: var(--tile-shadow); padding: var(--s3) var(--s4); margin-top: var(--s3); }
+.callout .ico { flex: none; font-family: ui-monospace, Consolas, monospace; font-weight: 700; line-height: 1.5; }
+.callout .body { min-width: 0; }
+.callout b { display: block; margin-bottom: .15rem; }
+.callout p { margin: 0; max-width: 60ch; }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-wash); }
+.callout.warn .ico, .callout.warn b { color: var(--warn-ink); }
+.callout.warn .ico::before { content: "⚠"; }
+.callout.ok { border-left-color: var(--ok); background: var(--ok-wash); }
+.callout.ok .ico, .callout.ok b { color: var(--ok-ink); }
+.callout.ok .ico::before { content: "✓"; }
+.callout.bad { border-left-color: var(--bad); background: var(--bad-wash); }
+.callout.bad .ico, .callout.bad b { color: var(--bad-ink); }
+.callout.bad .ico::before { content: "✗"; }
+
+/* ---- the lab: steps beside a live console ----
+   The replacement for aside.interact. The console is not a page-level sidebar
+   any more; it belongs to one section, and it sticks *within that section* so it
+   can never pin past the material it serves. Steps take the narrower track
+   because they are prose; the console takes the wider one because a SQL editor
+   and a schema diagram are the two things on the page that genuinely want width.
+   Three rules make the old bug impossible:
+     · sticky inside .lab, not inside .layout — the stick ends with the section;
+     · max-height, so the box is never taller than the space it sticks in;
+     · flex: none on the children, because a capped flex column would otherwise
+       shrink the panels into the cap instead of scrolling them (and .panel is
+       overflow:hidden, so they would be clipped, not scrolled). */
+.lab { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: var(--gutter); align-items: start; margin-top: var(--s6); }
+.lab-steps { min-width: 0; }
+.lab-console { min-width: 0; position: sticky; top: calc(var(--bar) + .35rem); max-height: calc(100vh - 4.5rem); overflow: auto; display: flex; flex-direction: column; gap: var(--s4); }
+.lab-console > * { flex: none; }
+/* the "open this on a laptop" card — the console's stand-in on a phone */
+.lab-note { display: none; }
+/* Below 880 the editor is unusable (no keyboard, and a textarea inside a
+   vertical scroll is a trap), so the console is replaced rather than stacked.
+   The controls stay in the DOM — the page's JS binds them by id — they are just
+   not shown, and nothing boots behind them (see db.js). */
+@media (max-width: 880px) {
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .lab-console { position: static; max-height: none; overflow: visible; }
+  .lab-console .panel { display: none; }
+  .lab-note { display: block; }
+}
+.panel { background: var(--tile); border-radius: var(--radius); box-shadow: var(--tile-shadow); overflow: hidden; }
+/* the head is a title bar, so it gets a boundary rather than just white space */
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: .7rem var(--s4) .6rem; border-bottom: 1px solid var(--rule); margin-bottom: var(--s4); }
+.panel-head b { font-size: 1rem; letter-spacing: -.005em; }
+.panel-head .eyebrow { font-size: .6875rem; }
+
+/* query runner */
+/* The most-used control on the page, and it had no hover and no focus state at
+   all — the only feedback was the textarea's own focus ring. The border is the
+   control's boundary, so the border is what changes.
+   Note: --focus-ring is deliberately NOT redeclared here (see the block up top);
+   the outline is offset outside the border box onto --tile, where the ink twin
+   is the passing colour. The accent border and the ink-twin ring are two
+   different edges on two different grounds, and both are correct. */
+.sqlbox { margin: 0 var(--s4); background: var(--editor-input); border: 1px solid var(--editor-line); border-radius: var(--radius); }
+.sqlbox:hover { border-color: var(--muted-dark); }
+.sqlbox:focus-within { border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .sqlbox { transition: border-color .15s ease; } }
+/* min-height holds ~13 lines so a full lab script fits without scrolling */
+/* display:block closes the inline baseline gap under the textarea. Without it .sqlbox
+   is a few px taller than its textarea and the focus ring straddles two grounds. */
+.sqlbox textarea { display: block; width: 100%; border: 0; background: transparent; color: var(--ink-code); font-family: ui-monospace, Consolas, monospace; font-size: var(--text-sm); line-height: 1.5; padding: .7rem .9rem; min-height: 19rem; resize: vertical; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) var(--s4) 0; }
+.chip { background: var(--ground); color: var(--accent-ink); border: 1px solid var(--hover-line); border-radius: var(--radius); font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs); padding: .2rem .55rem; }
+.chip:hover { border-color: var(--accent-ink); }
+.runrow { display: flex; gap: .6rem; align-items: center; padding: .7rem var(--s4) var(--s4); }
+button.run { background: var(--accent); color: var(--accent-on); border: 0; border-radius: var(--radius); font-weight: 700; font-size: var(--text-sm); padding: .45rem 1.1rem; }
+button.run:hover { filter: brightness(1.06); }  /* :active is in the shared matrix up top */
+.runrow .hint { font-size: .74rem; color: var(--muted); }
+
+/* ---- data table. One component, two instances: .dtable in the lesson column
+   and the query runner's .result table. They were near-duplicates that differed
+   only by .8rem vs --text-sm and .7rem vs .68rem — three magic numbers encoding
+   no decision — so they are the same rules now, on tokens. */
+.dtable, .result table { border-collapse: collapse; width: 100%; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.dtable { margin-top: var(--s2); }
+.dtable th, .result th { text-align: left; font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 2px solid var(--rule); padding: .3rem .5rem; }
+.dtable td, .result td { border-bottom: 1px solid var(--rule); padding: .3rem .5rem; }
+/* a row the example is calling out as bad data — measured --bad-ink 5.82 on
+   --ground / 5.67 on --tile; on --dark it is 2.22, so the fill twin is used. */
+.dtable tr.bad td { color: var(--bad-ink); }
+
+/* results table (the runner's payload lives in a show/hide wrapper) */
+.result { margin: 0 var(--s4) var(--s4); display: none; }
+.result.show { display: block; }
+
+/* MCQ check.
+   The padding used to be baked into .mcq itself — 0 var(--s4) var(--s4) — which
+   is .panel's inset, not the component's: an .mcq dropped anywhere else came
+   with a stranger's gutters. The component now has none, and the container that
+   needs the inset asks for it. */
+.mcq { padding: 0; }
+.panel > .mcq { padding: 0 var(--s4) var(--s4); }
+/* a self-check sitting in the lesson flow, immediately after the material it
+   assesses, rather than in a rail beside all of it. .card carries the ground and
+   the padding; this only adds the accent edge that says "stop here and answer". */
+.checkpoint { border-left: 3px solid var(--accent); margin-top: var(--s6); }
+/* .ck-head is the checkpoint's <summary> now — .sub supplies the flex row, the
+   marker and the margin-left:auto that pushes "1 of 3" to the far end, so this
+   is left with nothing to declare. Kept as a class because the markup, AGENTS.md
+   and any copied module page all name it. */
+.checkpoint .ck-head h3 { margin: 0; }
+/* The question. It was a --dark tile — the single clearest law-4 violation on
+   the site, because a quiz prompt is content and nothing about it begins a
+   section; three of them on the module page were three false section starts,
+   each one sitting inside a card that had already announced itself with an
+   accent edge. It needs to outrank the options below it, not the page, so the
+   rank is carried by type: body size against the options' --text-sm, and
+   semibold against their regular. .card.checkpoint's accent edge is still what
+   says "stop here and answer". */
+.mcq .q { font-size: var(--text-md); font-weight: 600; line-height: 1.45; color: var(--ink); margin-bottom: var(--s3); }
+/* An option is a control, so it needs a boundary at rest, not only on hover: --ground
+   on the panel's --tile is 1.07:1, which is no edge at all. State borders use the ink
+   twins, not the fills — WCAG 1.4.11 wants 3:1 for a non-text boundary and the fills
+   only reach 2.11 (--ok) / 2.49 (--bad) against their own wash. Measured after:
+   rest --muted 5.00 on --ground / 4.69 on --tile · --ok-ink 4.64 / 4.39 ·
+   --bad-ink 5.82 / 5.67. Hover moves to --accent-ink (4.95) so hover is still a
+   visible change now that rest is no longer transparent. */
+.opt { display: flex; gap: .6rem; align-items: baseline; width: 100%; text-align: left; background: var(--ground); border: 2px solid var(--hover-line); border-radius: var(--radius); padding: .55rem .8rem; font-size: var(--text-sm); margin-top: .45rem; color: var(--ink); }
+.opt i { font-style: normal; font-family: ui-monospace, Consolas, monospace; color: var(--muted); }
+.opt:hover { border-color: var(--accent-ink); }
+.opt.correct { border-color: var(--ok-ink); background: var(--ok-wash); }
+.opt.correct i { color: var(--ok-ink); }
+.opt.correct i::after { content: " ✓"; }
+.opt.wrong { border-color: var(--bad-ink); background: var(--bad-wash); }
+.opt.wrong i { color: var(--bad-ink); }
+.opt.wrong i::after { content: " ✗"; }
+.feedback { font-size: var(--text-sm); margin-top: .55rem; min-height: 1.2em; color: var(--muted); }
+.feedback.ok { color: var(--ok-ink); }
+.feedback.bad { color: var(--bad-ink); }
+
+/* Query-runner status lines. Same state inks as .feedback (.dbok was on the
+   brand accent, which law 2 reserves for brand, not for "it worked"), but mono
+   and pre-wrap: this is engine output, not prose. The class names are fixed by
+   the page's db.js, so they are spelled out here rather than folded into
+   .feedback.ok / .feedback.bad. */
+.dbok, .dberr, .dbnote { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-sm); margin: 0; }
+.dbok { color: var(--ok-ink); }
+.dberr { color: var(--bad-ink); white-space: pre-wrap; }
+.dbnote { font-size: var(--text-xs); color: var(--muted); margin-top: .45rem; }
+
+/* ---- module list inside a unit card. Promoted out of page CSS at its third
+   copy (home, units index, settings). State is carried by the label, not by
+   colour alone — an unpublished module is plain text, a published one is a link.
+   These lists are written by hand rather than rendered from course.json, and
+   that is the deliberate no-JavaScript floor: the sidebar rail is generated and
+   therefore empty without JS, so the home page and units.html carry a static
+   copy of the whole course. nav.js only stamps the ✓ (see [data-mod]). */
+.modlist { list-style: none; margin: var(--s4) 0 0; padding: 0;
+           font-family: ui-monospace, Consolas, monospace; font-size: var(--text-sm); }
+.modlist li { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: baseline;
+              min-width: 0; padding: .45rem 0; border-top: 1px solid var(--rule); }
+.modlist li:first-child { border-top: 0; }
+/* the numerals are real information — the modules are ordered — so they get a
+   fixed column of their own and line up down the card */
+.modlist .num { flex: none; width: 1.35rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.modlist a { color: var(--accent-ink); text-decoration: none; }
+.modlist a:hover { text-decoration: underline; }
+/* per-row status, used only where a unit's state is mixed */
+.modlist .soon { margin-left: auto; font-size: var(--text-xs); color: var(--muted); }
+/* whole-unit status, for units where nothing is published yet */
+.pending { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs);
+           color: var(--muted); margin: var(--s3) 0 0; }
+
+/* ---- breadcrumb (module pages). Rendered by nav.js from course.json, so it
+   cannot disagree with the rail. Mono/uppercase keeps it in the eyebrow family —
+   it is a label the system stamps on the page, not something an author wrote.
+   inline-block + .35rem of vertical padding takes each link past WCAG 2.2
+   §2.5.8's 24×24 minimum. --muted is 4.60 on --ground, --accent-ink 4.56. */
+.crumb { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45rem; font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs); letter-spacing: .06em; color: var(--muted); margin-bottom: var(--s3); }
+.crumb a { color: var(--accent-ink); text-decoration: none; display: inline-block; padding: .35rem 0; }
+.crumb a:hover { text-decoration: underline; }
+.crumb [aria-current] { color: var(--ink); }
+
+/* ---- visited marker. Client-side progress only (localStorage, per slug — see
+   nav.js); Canvas is the record of record. Never the sole carrier of meaning:
+   every ✓ ships with an .sr-only "visited" beside it. */
+.tick { color: var(--ok-ink); font-size: .85em; }
+.sidenav .tick { color: var(--ok); }
+.sidenav a .tick, .modlist .tick { margin-left: .35rem; }
+/* the one line of copy that has to travel with progress, wherever it is shown */
+.storage-note { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs); color: var(--muted); margin: var(--s3) 0 0; }
+
+/* pagenav + footer */
+.pagenav { display: flex; justify-content: space-between; gap: var(--s4); margin-top: 3rem; padding-top: var(--s4); border-top: 1px solid var(--rule); font-size: var(--text-sm); }
+/* padding + inline-block, not line-height: the link is the target, and at 110×21 it
+   missed WCAG 2.2 §2.5.8's 24×24 minimum. .4rem top and bottom takes it to ~34px. */
+.pagenav a { color: var(--accent-ink); text-decoration: none; font-weight: 600; padding: .4rem 0; display: inline-block; }
+.pagenav a:hover { text-decoration: underline; }
+/* the neighbour that isn't published yet: named, not linked */
+.pagenav .soon { color: var(--muted); padding: .4rem 0; text-align: right; }
+/* aligned with the content column, not centred in its own box — the page has a
+   left edge now and everything on it honours the same one. */
+footer.copyright { text-align: right; font-family: ui-monospace, Consolas, monospace; font-size: .6875rem; color: var(--muted); max-width: none; margin: 0; padding: 0 var(--edge) var(--s6) calc(var(--rail) + var(--content-gap)); }
+@media (max-width: 880px) { footer.copyright { padding-left: var(--edge); } }
+
+/* ---- narrow-screen reading ----
+   Measured on the first module at 375px: every one of the six lesson code blocks
+   overflowed its box (by 113–412px), so reading the lab meant six sideways
+   scrolls nested inside one vertical scroll — and a horizontal scrollbar inside a
+   phone-width column is a gesture most readers never find. Below 640 the code
+   wraps instead. `each-line` is what makes the indent hang on *every* wrapped
+   continuation rather than only the block's first line; where it isn't
+   supported the whole declaration is dropped and the block simply wraps flush,
+   which is still strictly better than clipping. The extra top padding keeps the
+   first line clear of the Copy / Load buttons in the corner. */
+@media (max-width: 640px) {
+  pre.codeblock { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; padding-left: 2.1rem; }
+  pre.codeblock { text-indent: -1.1rem each-line; }
+  .codewrap pre.codeblock { padding-top: 2.4rem; }
+}
+/* Same medicine, different cause. The lab's step column is 45% of what's left
+   after the rail, so between 881 (where the two-column lab starts) and ~1240 it
+   is only 296–395px wide and all six blocks scroll sideways inside it — the
+   phone problem, at a laptop width, because the console took the room. Measured
+   at 1024: 6 of 6 overflowing before this rule, 0 after. Above 1240 the column
+   is 400px+ and the blocks fit, so they keep their normal treatment. */
+@media (min-width: 881px) and (max-width: 1240px) {
+  .lab-steps pre.codeblock { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; padding-left: 2.1rem; }
+  .lab-steps pre.codeblock { text-indent: -1.1rem each-line; }
+}
+/* An editable field under 16px makes iOS zoom the page on focus and never zoom
+   back — the sandbox is the one page where a phone user still gets an editor. */
+@media (max-width: 880px) { .sqlbox textarea { font-size: 1rem; } }
+
+/* motion */
+@media (prefers-reduced-motion: no-preference) {
+  :scope { scroll-behavior: smooth; }  /* section sub-nav jumps */
+  .result.show { animation: rise .25s ease; }
+  /* the sign-in dialog arrives the same way a result does, one notch quicker.
+     Declared in here rather than beside the rest of .authmodal so the whole
+     entrance disappears under prefers-reduced-motion with no second rule to
+     remember — and so it can share the one @keyframes the site owns. */
+  .authmodal[open] { animation: rise .18s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+}
+
+/* print: one column, interactive chrome hidden, results expanded, every
+   collapsed subsection opened. A closed <details> prints as a one-line stub,
+   which on this site would silently drop most of a module from the page.
+   Belt and braces, because neither half is reliable alone: app.js flips
+   .sub[open] on beforeprint and restores it on afterprint (the mechanism that
+   actually works everywhere, and the only one that survives "Print to PDF" in
+   engines that hide the contents outside the cascade), and this rule is the
+   fallback for a print path that never fires those events. The disclosure
+   marker goes with it — a + in ink on paper is a control you cannot press. */
+@media print {
+  .topbar nav, .sidenav, .nav-toggle, .backdrop, .runrow, .chips, .lab-console .sqlbox { display: none; }
+  details:is(.sub, .lsection):not([open]) > * { display: revert; }
+  .sub > summary::before, .lsection > summary > h2.section-label::after { display: none; }
+  .sub > summary { margin-bottom: var(--s3); }
+  .layout { grid-template-columns: 1fr; padding: 0; }
+  .lesson { padding-top: 0; max-width: none; }
+  .lab { grid-template-columns: 1fr; }
+  .lab-console { position: static; max-height: none; overflow: visible; margin-top: var(--s6); }
+  .result { display: block; }
+  :scope { background: #fff; }
+  footer.copyright { padding-left: 0; }
+  .card, .panel { border: 1px solid #ddd; box-shadow: none; }
+}
+
+/* ---- live schema diagram (schema.js) -------------------------------------
+   One <svg> per diagram: boxes, rows, connectors and UML multiplicity share a
+   single coordinate space, so nothing here measures anything. Shared by the
+   sandbox and the lesson pages -- it used to be copied into each page's style
+   block, which is four places to get wrong the moment the markup changes.
+
+   Notation is UML (1..1 / 0..1 / 0..*), matching the class diagrams the course
+   teaches, not the crow's feet most ERD tools draw. */
+.schema { margin: 0 var(--s4) var(--s4); max-height: 60vh; overflow: auto; }
+/* The panel head's own bottom margin is the gap above the diagram; the drawing
+   brings only its own 10px PAD, so it does not need a second one. */
+.panel-head + .schema { margin-top: calc(var(--s4) * -1 + var(--s2)); }
+.sempty { margin: 0; color: var(--muted); font-family: ui-monospace, Consolas, monospace;
+          font-size: var(--text-xs); }
+/* Its own size -- NOT width:100%. Stretching a three-table diagram to a 1400px
+   column drew it at 1.45x and every label with it. --serd-w is the viewBox width in
+   px, published by schema.js. max-width keeps it inside the narrow lesson pane. */
+.serd { display: block; width: var(--serd-w, 100%); max-width: 100%;
+        height: auto; font-family: ui-monospace, Consolas, monospace; }
+
+.serd-box { fill: var(--ground); stroke: var(--rule); stroke-width: 1; }
+.serd-head-bg { fill: var(--dark); }
+.serd-title { fill: #fff; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+.serd-col { font-size: 11.5px; fill: var(--ink); }
+.serd-col.pk { font-weight: 700; }
+.serd-col.fk { fill: var(--warn-ink); }
+.serd-type { font-size: 10px; fill: var(--muted); text-anchor: end; }
+.serd-row-hit { fill: transparent; }
+
+.serd-line { fill: none; stroke: var(--warn-ink); stroke-width: 1.5; }
+.serd-mult { font-size: 10px; fill: var(--warn-ink); text-anchor: middle; }
+
+/* Clickable: the header adds its table to the query, a row adds its column. Cursor
+   and hover say so before the click does. The whole box is also draggable -- grab is
+   the wrong cursor for the rows, which are still buttons, so only the header offers
+   it; a drag started anywhere on the box still works. */
+.serd-head, .serd-row { cursor: pointer; }
+.serd-head { cursor: grab; }
+.serd-node.sdragging { cursor: grabbing; }
+.serd-node.sdragging .serd-box { stroke: var(--accent); stroke-width: 2; }
+.serd-node.sdragging .serd-head { cursor: grabbing; }
+/* nothing selects while a box is being moved */
+.serd-node.sdragging, .serd-node.sdragging * { user-select: none; }
+.serd-head:hover .serd-head-bg { fill: var(--accent-ink); }
+.serd-row:hover .serd-row-hit { fill: var(--tile); }
+.serd-head:focus-visible, .serd-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+
+/* The click acknowledgement. One pass, ~600ms, and it has to be visible against both
+   the dark header and the light row, hence two keyframes rather than one opacity ramp. */
+@keyframes serd-flash-head { 0%, 100% { fill: var(--dark); } 30% { fill: var(--accent); } }
+@keyframes serd-flash-row  { 0%, 100% { fill: transparent; } 30% { fill: var(--accent); } }
+.serd-head.sflash .serd-head-bg { animation: serd-flash-head .6s ease-out 1; }
+.serd-row.sflash .serd-row-hit  { animation: serd-flash-row .6s ease-out 1; }
+@media (prefers-reduced-motion: reduce) {
+  .serd-head.sflash .serd-head-bg, .serd-row.sflash .serd-row-hit { animation: none; }
+}
+
+/* ---- the rail, collapsed (desktop only) ----------------------------------
+   Below 881px the rail is already a drawer behind the hamburger, and that stays.
+   This is the other axis: at desktop widths the rail is permanent furniture, and
+   on a working page -- the sandbox above all -- it is furniture you have finished
+   using. Collapsed it narrows to a strip and REMAINS A RAIL. It deliberately does
+   not become a top menu: the nav should stay where the muscle memory expects it.
+
+   Everything keys off --rail (the grid column, the stripe painted on <body>, the
+   footer's left padding), so narrowing that one token collapses all three. No
+   transition: --rail is a plain custom property and animating it would mean
+   @property plus a repaint of the whole grid for 200ms of decoration. */
+/* the strip is desktop-only furniture: below 881px the drawer's own ✕ closes it */
+.railbtn { display: none; }
+@media (min-width: 881px) {
+  body.railmin { --rail: 48px; }
+  body.railmin :scope .sidenav { padding: var(--s3) 0 var(--s4); overflow: visible; }
+  /* the strip holds the reopen control and nothing else -- 48px cannot set a module
+     title, and a clipped one is worse than none */
+  body.railmin :scope .sidenav > :not(.railbtn) { display: none; }
+  .railbtn { display: block; margin: 0 0 var(--s3) auto; background: none; border: 0;
+             color: var(--nav-dim); font-family: ui-monospace, Consolas, monospace;
+             font-size: .8rem; line-height: 1; cursor: pointer; padding: .35rem .5rem; }
+  body.railmin :scope .railbtn { margin: 0 auto; }
+  .railbtn:hover { color: var(--ink-dark); }
+  .railbtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+}
+
+/* Result cards -- one per statement, header with its row count, rows numbered.
+   Drawn by renderCards() in pgengine.js (lessons, exercises, quizzes) and by sandbox.js,
+   which adds copy/download and drag-to-rearrange on top (sandbox.html). Sized to the
+   result, not the pane: a one-column answer gets a small card, a wide table the full width. */
+.rblock { width: fit-content; min-width: 16rem; max-width: 100%;
+          border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+.rcards { display: flex; flex-direction: column; gap: var(--s4); }
+.rrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s3); }
+.rcard-h { display: flex; align-items: center; gap: var(--s3);
+           padding: .45rem .75rem; background: var(--ground); border-bottom: 1px solid var(--rule); }
+.rcard-h b { font-size: var(--text-sm); }
+.rcard-h > span:not(.rtools) { font-size: var(--text-xs); color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; }
+.rcmd .rcard-h { border-bottom: 0; }
+/* on a command card the description is the result, so it reads as text, not a caption */
+.rcmd .rcard-h > span { color: var(--ink); font-size: var(--text-sm); }
+.rbody { max-height: 18rem; overflow: auto; resize: both; }
+/* a drag sets an inline size; from then on the caps above stop applying */
+.rbody[style*="height"] { max-height: none; }
+.rblock:only-of-type .rbody { max-height: 60vh; }
+.rbody table { margin: 0; width: auto; min-width: 100%; }
+/* one line per row; a table wider than the pane scrolls sideways inside its card */
+.rbody th, .rbody td { white-space: nowrap; }
+.rbody thead th { position: sticky; top: 0; background: var(--tile); z-index: 1; }
+.rbody .dbok, .rbody .dberr, .rbody .dbnote { margin: .5rem .75rem; }
+/* row numbers: quiet, and never mistaken for a column of the data */
+.rbody .rn { width: 1%; text-align: right; color: var(--muted); font-family: ui-monospace, Consolas, monospace;
+             font-size: var(--text-xs); border-right: 1px solid var(--rule); }
+
+/* Graded lessons that opt in with <body data-answer-key>: the practice solutions are for
+   admins, who turn them on with the Answer key switch lab.js adds (as on the exam pages). */
+body[data-answer-key]:not(.answer-key) :scope details.solution { display: none; }
+body[data-answer-key]:not(.answer-key) :scope .tryit > .codewrap,
+body[data-answer-key]:not(.answer-key) :scope .runrow .revert { display: none; }
+body[data-answer-key]:not(.answer-key) :scope .tryit.hint-open > .codewrap { display: block; }
+body[data-answer-key].answer-key :scope .hintbtn, body[data-answer-key].answer-key :scope .insert-btn { display: none; }
+.hintbtn { margin: 0 var(--s4) var(--s2); }
+.keypanel { display: flex; align-items: center; gap: .75rem; }
+/* The admin view marks each multiple-choice question's right option. */
+body.answer-key :scope .mcq .opt[data-ok="1"] { border-color: var(--ok-ink); background: var(--ok-wash); }
+body.answer-key :scope .mcq .opt[data-ok="1"] i { color: var(--ok-ink); }
+
+/* The business question an exercise's query answers: a row card in its own color, labeled
+   Question. Amber, because nothing else on a lesson page uses it (not the dark bars, not the
+   green callouts). Helper text stays outside it, in .helper. */
+.question { display: flex; align-items: baseline; gap: var(--s3); margin: var(--s2) var(--s4) var(--s3);
+                     padding: .75rem 1rem; border-radius: var(--radius); background: var(--warn-wash);
+                     border: 2px solid var(--warn); color: var(--ink); }
+.question .qlabel { flex: none; font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs);
+                     text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--warn-ink); }
+.question p { margin: 0; font-weight: 600; }
+/* A section's overarching question sits in the prose column, not inset like an exercise's. */
+.question.section-question { margin: var(--s3) 0; }
+.tryit > p.helper { margin: 0 var(--s4) var(--s2); color: var(--muted); }
+
+/* Staff-only notice from canvas-gate.js on a Canvas-only page opened outside Canvas. */
+.gate-banner { margin: 0 0 var(--s4); padding: .75rem 1rem; border: 2px solid var(--warn); border-radius: var(--radius);
+               background: var(--warn-wash); color: var(--ink); }
+
+/* Canvas save failures must stay visible even when the exercise checks out locally. */
+.lesson-expired { position: sticky; top: var(--bar); z-index: 6; margin: 0; padding: var(--s4);
+                  border: 2px solid var(--warn); background: var(--warn-wash); color: var(--ink); font-weight: 700; }
+.tryit.ex-unsaved .sdone { background: var(--warn-wash); color: var(--warn-ink); padding: .2rem .4rem; border-radius: var(--radius); }
+.canvas-save { font-size: var(--text-sm); }
+.tryit.ex-unsaved .canvas-save { background: var(--warn-wash); color: var(--warn-ink); padding: var(--s3); }
+
+
+  /* site extensions — theme tokens only, so this stays on-theme.
+     .compare, .cap, .dtable, .goals, .step and the .dbok/.dberr/.dbnote output
+     lines all moved into theme.css: they had 3–7 uses on this page alone, so
+     they were theme components being maintained per page. */
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s4); }
+  @media (max-width: 640px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
+  .tiles > .card { margin-top: 0; }
+  /* --muted, not --muted-dark: this sits on --tile, a *light* ground in light
+     mode, and --muted-dark is the dark-ground ink. In dark mode that mistake
+     measured 2.70:1 (an AA failure); --muted is mode-aware — 5.35 light, 5.04 dark.
+     Set one step above body and with real air around it: a pull quote that is
+     the same size as the paragraph above it is not a pull quote. */
+  .quote { border-left: 3px solid var(--accent); padding: .15rem 0 .15rem var(--s6); margin: var(--s6) 0 var(--s2); font-family: Georgia, serif; font-style: italic; font-size: 1.0625rem; line-height: 1.55; color: var(--muted); max-width: 60ch; }
+  .quote span { display: block; font-family: ui-monospace, Consolas, monospace; font-style: normal; font-size: var(--text-xs); margin-top: var(--s2); color: var(--muted); }
+  /* .section-label moved into theme.css — the sidebar's section sub-nav is
+     generated from these headings, so they're a theme contract now. */
+  .goalstrip { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-sm); color: var(--accent-ink); margin-top: var(--s6); padding-left: var(--s4); border-left: 3px solid var(--accent); }
+  /* theme.css sets `.callout b { display: block }` so a callout's title owns its own
+     line. That selector is wider than its intent: it also catches a <b> used inline
+     inside the callout's prose, which then breaks mid-sentence. The warm-up's
+     "<b>Goal:</b> recognize how…" has been rendering as a stray line for that reason.
+     Scoped back to what it meant — the title is a direct child of .body, and nothing
+     inside a paragraph is a title. Belongs upstream in themes/bento-ide/web/theme.css
+     eventually; it is here for now because this is the page that shows the bug. */
+  .callout .body p b { display: inline; margin: 0; }
+  /* ---- .tryit — an exercise that sits inside the content ----
+     Nine of these, one or two per section, instead of one console at the foot of
+     the page. Built as a tile rather than a card: it is a workbench, and it should
+     read as a different kind of object from the prose cards it sits between.
+     A run row that wraps, because the buttons must never be clipped: this box is
+     as wide as the reading column, but the column narrows a long way before 880px. */
+  
+  .tryit { counter-increment: ex; background: var(--tile); border-radius: var(--radius);
+           box-shadow: var(--tile-shadow); border-left: 4px solid var(--accent);
+           padding: var(--s4); margin-top: var(--s5); }
+  .tryit > h3 { margin: 0 0 .35rem; font-size: 1.0625rem; line-height: 1.3; }
+  /* The number is generated, so inserting an exercise never means renumbering eight
+     others by hand — the failure mode the old hand-written .step .n had. */
+  .tryit > h3::before { content: "exercise " counter(ex) " · "; font-family: ui-monospace, Consolas, monospace;
+                        font-size: var(--text-xs); letter-spacing: .06em; text-transform: uppercase;
+                        color: var(--accent-ink); }
+  .tryit > p { max-width: 62ch; }
+  .tryit .codewrap, .tryit .sqlbox { margin: var(--s3) 0 0; }
+  /* The editor replaces the highlighted block instead of sitting under it; below
+     881px it is the other way round, because there is no keyboard and nothing boots.
+     Exactly one of the two is on screen at any width, and the SQL is authored once. */
+  @media (min-width: 881px) { .tryit .codewrap { display: none; } }
+  @media (max-width: 880px) { .tryit .sqlbox, .tryit .runrow, .tryit .result, .tryit .schemabox { display: none; } }
+  /* theme.css sizes the Sandbox's one big editor at min-height 19rem. These are
+     sized to their own SQL by the rows attribute lab.js sets, so the floor goes. */
+  .tryit .sqlbox textarea { min-height: 0; }
+  .tryit .runrow { padding: var(--s3) 0 0; flex-wrap: wrap; }
+  .tryit .runrow button { white-space: nowrap; }
+  .tryit .runrow .hint { flex: 1 1 8rem; min-width: 0; }
+  .tryit .result { margin: var(--s3) 0 0; }
+  .tryit > .callout { margin-top: var(--s3); }
+  /* ---- the lab checks itself (lab.js) ----
+     An exercise's outcome callout is the answer to the experiment it sits under, so
+     it must not be readable before the experiment has been run — "the rejection is
+     the lesson", and a rejection you have already read in a paragraph is a
+     conclusion, not a lesson. It is hidden by a class lab.js puts on <body>, never
+     by an attribute in the markup: the markup ships every callout visible, and only
+     a page that is actually about to boot a database the student can run ever hides
+     one. No JavaScript, a lab.js that failed to load, a phone below 880px, a dead
+     CDN with no vendored copy — each of those reads with every outcome on screen.
+     Applied synchronously as lab.js evaluates (a deferred module, so before
+     DOMContentLoaded), and the first exercise is three sections below the fold, so
+     nothing is on screen to flash. */
+  body.lab-gated :scope .tryit:not(.ex-done) > .callout { display: none; }
+  /* The "you have done this" mark. A word as well as a glyph as well as a colour —
+     theme law 2 — and a real element, not a ::after, so a screen reader and a text
+     selection both get it. --accent-ink, not the --ok-ink you would reach for
+     first: this sits on --tile, where --ok-ink measures 4.31:1 and fails AA at this
+     size. --accent-ink is 4.56 light / 9.36 dark. Green stays where the theme puts
+     it — on .callout.ok, over --ok-wash, where it passes. */
+  .tryit .sdone { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs);
+                  letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink);
+                  margin-left: .5rem; white-space: nowrap; }
+  /* .lab-note keeps theme.css's rules — hidden by default, shown below 880px. It is
+     the one phone-only note now, in place of the one that sat beside the console. */
+  /* One block per statement — the runner shows every statement's result now, the
+     way the Sandbox always has. Third copy of these two rules (sandbox.html and
+     unit1-module2.html have the others), which is the site's own trigger for
+     promoting a pattern into theme.css. Not promoted yet only because this
+     theme.css is a *copy* of ../../themes/bento-ide/web/theme.css: the promotion
+     belongs upstream, and then all three copies go. */
+  /* ---- the schema panel ----
+     One panel for the page, not one per exercise. lab.js moves the single #schema
+     node under whichever exercise you last ran and opens it by itself when that run
+     actually changed the schema — so DDL shows its own result, a SELECT does not
+     shove a diagram under the reader, and the Schema chip summons it any time.
+     Capped and scrollable: it lands mid-content now rather than in a sticky rail,
+     so a ten-table diagram must not push the next paragraph off the screen. */
+  .schemabox { margin-top: var(--s3); background: var(--ground); border: 1px solid var(--rule);
+               border-radius: var(--radius); }
+  .schemabox > summary { display: flex; align-items: baseline; justify-content: space-between;
+                         gap: var(--s3); padding: .5rem var(--s3); cursor: pointer;
+                         font-weight: 700; font-size: var(--text-sm); }
+  .schemabox[open] > summary { border-bottom: 1px solid var(--rule); }
+  .schemabox > summary .eyebrow { font-size: .6875rem; }
+  /* live schema diagram — built by schema.js after every run. */
+
+:scope.lesson { margin: 1.5rem 0; padding: 0; max-width: none; background: none; }
+}
