@@ -23,13 +23,28 @@ Learning Objectives
 
 ## Warm-up: the art-insurance sheet
 
+You step into a new position with Allianz insurance that includes managing some artwork insurance policies. Your predecessor hands off the data to you, along with some questions from your new manager.
+
 ::: {.tip}
-> **Tool: Google Sheets — [t.ly/9CKx-](https://t.ly/9CKx-)**
+> **Warm-up**
 >
-> With a neighbor, answer one or two questions on the *Questions* worksheet. Try it on your own first, then use AI if you want, and write your answers down.
+> With a neighbor, answer one or two of the questions below the spreadsheet. Try it on your own first, then use AI if you want, and write your answers down.
 >
 > **Goal:** recognize how data without rules leads to data without integrity.
 :::
+
+<link rel="stylesheet" href="images/sheet.css">
+<div id="art-sheet"><p>The spreadsheet did not load. <a href="https://t.ly/9CKx-">Open it in Google Sheets</a> instead.</p></div>
+
+Prefer Google Sheets? [Open the same data there](https://t.ly/9CKx-).
+
+<ol class="sheet-qs">
+<li><label for="art-q1">How many pieces are currently or were previously privately owned?</label><textarea id="art-q1" rows="1" placeholder="Your answer"></textarea></li>
+<li><label for="art-q2">How many of those are from the 1500s?</label><textarea id="art-q2" rows="1" placeholder="Your answer"></textarea></li>
+<li><label for="art-q3">Among the art with unknown owners, how many are created by Michael Brown?</label><textarea id="art-q3" rows="1" placeholder="Your answer"></textarea></li>
+<li><label for="art-q4">Has Elon Musk ever owned anything on our list by Leonardo da Vinci?</label><textarea id="art-q4" rows="1" placeholder="Your answer"></textarea></li>
+<li><label for="art-q5">How long have our highest-value pieces of art been insured?</label><textarea id="art-q5" rows="1" placeholder="Your answer"></textarea></li>
+</ol>
 
 ### What ad-hoc tracking costs you
 
@@ -350,4 +365,5 @@ You don't skip arithmetic just because you own a calculator. What you can build 
 
 <script>document.body.dataset.slug='why-databases';</script>
 <script type="module" src="images/lab.js"></script>
+<script type="module" src="images/sheet.js"></script>
 <script type="module" src="images/copy.js"></script>
