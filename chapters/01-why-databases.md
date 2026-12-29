@@ -15,9 +15,23 @@ Learning Objectives
 :::
 :::
 
-> "Stand me on the floor and draw a chalk line around me and have me give my word of honor never to cross it. Can I get out of that circle? No, never! I'd die first."
->
-> — Karl G. Maeser, on integrity
+<style>
+.with-portrait { display: flex; align-items: center; gap: 1.25rem; }
+.with-portrait img { flex: none; width: 8.5rem; height: auto; margin: 0; border-radius: 6px; }
+.with-portrait > div { min-width: 0; }
+@media (max-width: 600px) { .with-portrait { flex-direction: column; align-items: flex-start; } }
+</style>
+
+<blockquote class="with-portrait">
+<img src="images/karl-maeser.jpg" alt="Portrait of Karl G. Maeser" width="539" height="495">
+<div><p>"Stand me on the floor and draw a chalk line around me and have me give my word of honor never to cross it. Can I get out of that circle? No, never! I'd die first."</p><p>— Karl G. Maeser, on integrity</p></div>
+</blockquote>
+
+In a person, integrity means keeping your word even when nobody is checking. In data, it means the records stay accurate, complete, and consistent, no matter who enters them or how rushed they are.
+
+People tend to track information in whatever is handy, and that is usually a spreadsheet. It works well while the list is short and one person looks after it. Then the list grows, more people edit it, and each of them has a different way of writing a name, a date, or "we don't know." The spreadsheet accepts all of it. The trouble shows up later, when someone asks a simple question and the data can't answer it.
+
+A database draws the chalk line for you. You set the rules when you create a table, and the database holds every new piece of data to them. Before you build one, spend a few minutes with a spreadsheet that has no rules and see how far you get.
 
 <link rel="stylesheet" href="images/is302.css">
 
@@ -41,8 +55,7 @@ Prefer Google Sheets? [Open the same data there](https://t.ly/9CKx-).
 <ol class="sheet-qs">
 <li><label for="art-q1">How many pieces are currently or were previously privately owned?</label><textarea id="art-q1" rows="1" placeholder="Your answer"></textarea></li>
 <li><label for="art-q2">How many of those are from the 1500s?</label><textarea id="art-q2" rows="1" placeholder="Your answer"></textarea></li>
-<li><label for="art-q3">Among the art with unknown owners, how many are created by Michael Brown?</label><textarea id="art-q3" rows="1" placeholder="Your answer"></textarea></li>
-<li><label for="art-q4">How long have our highest-value pieces of art been insured?</label><textarea id="art-q4" rows="1" placeholder="Your answer"></textarea></li>
+<li><label for="art-q3">How long have our highest-value pieces of art been insured?</label><textarea id="art-q3" rows="1" placeholder="Your answer"></textarea></li>
 </ol>
 
 ### What ad-hoc tracking costs you
@@ -358,9 +371,10 @@ You don't skip arithmetic just because you own a calculator. What you can build 
 - How constraints — data types, `NOT NULL`, `UNIQUE`, `CHECK` — keep bad data out
 - How a foreign key forces a valid relationship to data in another table
 
-> "Be yourself, but always be your better self."
->
-> — Karl G. Maeser
+<blockquote class="with-portrait">
+<img src="images/karl-maeser.jpg" alt="Portrait of Karl G. Maeser" width="539" height="495">
+<div><p>"Be yourself, but always be your better self."</p><p>— Karl G. Maeser</p></div>
+</blockquote>
 
 <script>document.body.dataset.slug='why-databases';</script>
 <script type="module" src="images/lab.js"></script>
