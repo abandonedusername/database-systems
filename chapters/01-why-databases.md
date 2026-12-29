@@ -5,7 +5,7 @@ _$_import: a-quiz
 <link rel="stylesheet" href="images/chapter-bar.css">
 <div class="chapter-level">Level 1 Proficiency</div>
 
-We need good databases **because integrity matters**. The word "database" simply refers to a collection of data. That collection can have few or many rules about what the data can be and who can change it. Spreadsheets have few rules--they simply *hold* data. Good databases have **constraints&#x20;**&#x77;hich are carefully designed to *defend* that data. A flat file will accept anything you type even if it will cause problems; a good database rejects bad data the moment it arrives. This chapter is about the three ways well-designed databases do that — and why that matters before you write a single line of SQL.
+We need good databases **because integrity matters**. The word "database" simply refers to a collection of data. That collection can have few or many rules about what the data can be and who can change it. Spreadsheets have few rules--they simply *hold* data. Good databases have **constraints&#x20;**&#x77;hich are carefully designed to *defend* that data. A flat file will accept anything you type even if it will cause problems; a good database rejects bad data the moment it arrives. This chapter is about three ways well-designed databases preserve **data integrity**— and why that is so important when we are creating a digital product.
 
 ::: {.learning}
 Learning Objectives
