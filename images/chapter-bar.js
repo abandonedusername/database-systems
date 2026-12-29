@@ -1,0 +1,48 @@
+// Puts the chapter's level badge and a progress bar in the top bar.
+// Each chapter starts with (set the level here):
+//   <link rel="stylesheet" href="images/chapter-bar.css">
+//   <div class="chapter-level">Level 1 Proficiency</div>
+// and ends with this file as its last script, after data-slug is set on <body>.
+// Progress counts what the student has finished in this browser: SQL exercises that
+// gave the expected result, quiz questions answered correctly, spreadsheet questions submitted.
+// Phones can't run the SQL, so exercises count only where they can be done.
+const KEY = 'chapter.' + (document.body.dataset.slug || location.pathname) + '.quizzes';
+const right = new Set();
+try { JSON.parse(localStorage.getItem(KEY) || '[]').forEach(q => right.add(q)); } catch { /* storage blocked */ }
+
+const header = document.querySelector('.entry-header'), level = document.querySelector('.chapter-level');
+const status = document.createElement('div'), text = document.createElement('span'), bar = document.createElement('div'), fill = document.createElement('i');
+status.className = 'chapter-status'; bar.className = 'chapter-progress';
+bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Chapter progress'); bar.setAttribute('aria-valuemin', 0);
+bar.append(fill); if (level) status.append(level); status.append(text);
+header.classList.add('has-level');
+header.insertBefore(status, header.querySelector('.login-button')); header.append(bar);
+const fit = () => document.documentElement.style.setProperty('--top-bar', header.offsetHeight + 'px');
+new ResizeObserver(fit).observe(header); fit();
+
+const watch = new MutationObserver(later), seen = new WeakSet();
+const what = { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] };
+let timer = 0;
+function later() { timer ||= setTimeout(() => { timer = 0; count(); }, 60); }
+function count() {
+  const done = [];
+  if (document.body.classList.contains('lab-gated')) for (const el of document.querySelectorAll('.tryit')) done.push(el.classList.contains('ex-done'));
+  for (const el of document.querySelectorAll('.sheet-qs .sheet-answer')) done.push(!el.hidden);
+  for (const el of document.querySelectorAll('div.a-quiz')) {
+    const root = el.shadowRoot; if (!root) continue;
+    if (!seen.has(el)) { seen.add(el); watch.observe(root, what); }
+    // The quiz forgets answers on reload, so the right ones are remembered here.
+    const first = el.dataset.barKey ||= root.querySelector('.prompt')?.textContent || '';
+    if (root.querySelector('.feedback.is-correct:not([hidden])') && !right.has(first)) {
+      right.add(first); try { localStorage.setItem(KEY, JSON.stringify([...right])); } catch { /* not saved */ }
+    }
+    done.push(right.has(first));
+  }
+  const n = done.filter(Boolean).length, all = done.length;
+  text.textContent = all ? (n === all ? 'All done' : `${n} of ${all} done`) : '';
+  bar.hidden = !all; fill.style.width = (all ? 100 * n / all : 0) + '%';
+  bar.setAttribute('aria-valuemax', all); bar.setAttribute('aria-valuenow', n);
+}
+watch.observe(document.querySelector('.post-body'), what);
+watch.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+count();

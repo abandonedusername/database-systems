@@ -39,7 +39,7 @@
 .sheet-none { padding: 1rem; }
 .sheet :focus-visible, .sheet-menu :focus-visible { outline: 2px solid var(--sh-pick); outline-offset: -2px; }
 .sheet-note { margin: 0; padding: .45rem .7rem; border-top: 1px solid var(--sh-line); color: #4b5463; font-size: 13px; }
-.sheet.big { position: fixed; inset: 0; z-index: 9000; margin: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; }
+.sheet.big { position: fixed; inset: var(--top-bar, 0) 0 0; z-index: 9000; margin: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; }
 .sheet.big .sheet-grid { flex: 1; height: auto; min-height: 0; }
 .sheet-menu { position: fixed; z-index: 9001; box-sizing: border-box; width: 270px; max-width: calc(100vw - 16px); padding: .5rem; border: 1px solid #aeb5c0; border-radius: 8px;
   background: #fff; color: #1a1f2b; box-shadow: 0 8px 28px rgba(20, 30, 50, .22); font: 14px/1.35 "Segoe UI", system-ui, sans-serif; }

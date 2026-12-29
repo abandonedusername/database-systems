@@ -2,6 +2,9 @@
 _$_import: a-quiz
 ---
 
+<link rel="stylesheet" href="images/chapter-bar.css">
+<div class="chapter-level">Level 1 Proficiency</div>
+
 Because integrity matters. Spreadsheets *hold* data. Databases *defend* it. A flat file will accept anything you type; a good database rejects bad data the moment it arrives. This chapter is about the three ways it does that — and why that matters before you write a single line of SQL.
 
 ::: {.learning}
@@ -392,3 +395,4 @@ You don't skip arithmetic just because you own a calculator. What you can build 
 <script type="module" src="images/lab.js"></script>
 <script type="module" src="images/sheet.js"></script>
 <script type="module" src="images/copy.js"></script>
+<script type="module" src="images/chapter-bar.js"></script>

@@ -1,0 +1,15 @@
+/* Level badge and progress bar in the chapter's top bar (images/chapter-bar.js). */
+.chapter-level { display: inline-block; padding: .15rem .7rem; border-radius: 999px; background: #1b2a4a; color: #fff; white-space: nowrap;
+  font: 600 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+/* The book fades its top bar on scroll; the level has to stay in view. */
+.entry-header.has-level { opacity: 1; }
+.has-level .chapter-status { flex: none; display: flex; align-items: center; gap: .8rem; margin: 0 .8rem; color: #4b5463; font: 14px/1.3 "Segoe UI", system-ui, sans-serif; }
+.has-level .chapter-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 6px; background: #dce0e7; }
+.has-level .chapter-progress i { display: block; height: 100%; width: 0; background: #157347; transition: width .3s; }
+html:has(.has-level) { scroll-padding-top: 5.5rem; }
+@media (prefers-reduced-motion: reduce) { .has-level .chapter-progress i { transition: none; } }
+@media (max-width: 600px) {
+  .has-level .chapter-status { flex-direction: column; gap: 1px; margin: 0 .3rem; padding-bottom: 4px; font-size: 12px; }
+  .has-level .chapter-level { padding: 0 .6rem; font-size: 12px; }
+}
+@media print { .has-level .chapter-progress { display: none; } }
