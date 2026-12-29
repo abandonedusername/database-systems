@@ -3,6 +3,8 @@
 //   <link rel="stylesheet" href="images/chapter-bar.css">
 //   <div class="chapter-level">Level 1 Proficiency</div>
 // and ends with this file as its last script, after data-slug is set on <body>.
+// The student earns the level by finishing the chapter's last activity (its final quiz or
+// assignment); until then the badge is an outline.
 // Progress counts what the student has finished in this browser: SQL exercises that
 // gave the expected result, quiz questions answered correctly, spreadsheet questions submitted.
 // Phones can't run the SQL, so exercises count only where they can be done.
@@ -25,9 +27,10 @@ const what = { subtree: true, childList: true, attributes: true, attributeFilter
 let timer = 0;
 function later() { timer ||= setTimeout(() => { timer = 0; count(); }, 60); }
 function count() {
-  const done = [];
-  if (document.body.classList.contains('lab-gated')) for (const el of document.querySelectorAll('.tryit')) done.push(el.classList.contains('ex-done'));
-  for (const el of document.querySelectorAll('.sheet-qs .sheet-answer')) done.push(!el.hidden);
+  const done = [], items = [];
+  const add = (el, ok) => { items.push(el); done.push(ok); };
+  if (document.body.classList.contains('lab-gated')) for (const el of document.querySelectorAll('.tryit')) add(el, el.classList.contains('ex-done'));
+  for (const el of document.querySelectorAll('.sheet-qs .sheet-answer')) add(el, !el.hidden);
   for (const el of document.querySelectorAll('div.a-quiz')) {
     const root = el.shadowRoot; if (!root) continue;
     if (!seen.has(el)) { seen.add(el); watch.observe(root, what); }
@@ -36,7 +39,12 @@ function count() {
     if (root.querySelector('.feedback.is-correct:not([hidden])') && !right.has(first)) {
       right.add(first); try { localStorage.setItem(KEY, JSON.stringify([...right])); } catch { /* not saved */ }
     }
-    done.push(right.has(first));
+    add(el, right.has(first));
+  }
+  const last = [...document.querySelectorAll('.tryit, .sheet-qs .sheet-answer, div.a-quiz')].at(-1), earned = Boolean(done[items.indexOf(last)]);
+  if (level && last) {
+    level.classList.toggle('earned', earned);
+    level.title = earned ? 'You earned this level.' : "Finish this chapter's final quiz or assignment to earn this level.";
   }
   const n = done.filter(Boolean).length, all = done.length;
   text.textContent = all ? (n === all ? 'All done' : `${n} of ${all} done`) : '';

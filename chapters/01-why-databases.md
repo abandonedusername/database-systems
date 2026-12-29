@@ -351,7 +351,9 @@ Two identical rows — which Maya is which?
 
 If every attribute is identical, the entities are indistinguishable — they are the *exact same* entity. So a class allows no duplicates, which is exactly why you need a primary key.
 
-### Check yourself
+### Final quiz
+
+Answer this correctly to earn **Level 1 Proficiency**.
 
 ```a-quiz
 1. Two rows share every value. In a well-designed table, what does that mean?
