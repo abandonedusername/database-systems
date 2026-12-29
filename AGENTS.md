@@ -1,4 +1,4 @@
-# AI instructions for Database Systems
+# AI instructions for Database Design and Management
 
 <!-- availabooks:start (Author Tools keeps this part current; write your own rules outside it) -->
 ## How to work on this book (any AI assistant)

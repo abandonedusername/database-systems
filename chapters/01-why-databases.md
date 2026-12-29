@@ -42,8 +42,7 @@ Prefer Google Sheets? [Open the same data there](https://t.ly/9CKx-).
 <li><label for="art-q1">How many pieces are currently or were previously privately owned?</label><textarea id="art-q1" rows="1" placeholder="Your answer"></textarea></li>
 <li><label for="art-q2">How many of those are from the 1500s?</label><textarea id="art-q2" rows="1" placeholder="Your answer"></textarea></li>
 <li><label for="art-q3">Among the art with unknown owners, how many are created by Michael Brown?</label><textarea id="art-q3" rows="1" placeholder="Your answer"></textarea></li>
-<li><label for="art-q4">Has Elon Musk ever owned anything on our list by Leonardo da Vinci?</label><textarea id="art-q4" rows="1" placeholder="Your answer"></textarea></li>
-<li><label for="art-q5">How long have our highest-value pieces of art been insured?</label><textarea id="art-q5" rows="1" placeholder="Your answer"></textarea></li>
+<li><label for="art-q4">How long have our highest-value pieces of art been insured?</label><textarea id="art-q4" rows="1" placeholder="Your answer"></textarea></li>
 </ol>
 
 ### What ad-hoc tracking costs you
