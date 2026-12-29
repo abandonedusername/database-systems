@@ -225,9 +225,14 @@ function expand(on) {
 root.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('big')) expand(false); });
 refresh();
 
-// Answer boxes: each keeps what the student types, in this browser.
+// Questions: what the student types is kept in this browser. Submit shows the answer and why.
 for (const box of document.querySelectorAll('.sheet-qs textarea')) {
-  const key = 'art-sheet.answer.' + box.id;
+  const key = 'art-sheet.answer.' + box.id, item = box.closest('li');
+  const submit = item.querySelector('button'), answer = item.querySelector('.sheet-answer');
+  const ready = () => { submit.disabled = !box.value.trim(); };
+  const reveal = () => { answer.hidden = false; submit.hidden = true; };
   box.value = store.get(key) || '';
-  box.addEventListener('input', () => store.set(key, box.value));
+  ready(); if (store.get(key + '.submitted')) reveal();
+  box.addEventListener('input', () => { store.set(key, box.value); ready(); });
+  submit.addEventListener('click', () => { store.set(key + '.submitted', '1'); reveal(); answer.focus({ preventScroll: true }); });
 }

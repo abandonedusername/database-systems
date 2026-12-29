@@ -8,9 +8,9 @@
 .sheet-bar input { flex: 1 1 11rem; min-width: 0; max-width: 18rem; padding: .3rem .5rem; border: 1px solid #aeb5c0; border-radius: 5px; background: #fff; }
 .sheet-count { margin-left: auto; color: #4b5463; font-variant-numeric: tabular-nums; }
 .sheet-btn { padding: .3rem .65rem; border: 1px solid #aeb5c0; border-radius: 5px; background: #fff; cursor: pointer; }
-.sheet-btn:hover:not(:disabled) { background: var(--sh-head); }
+.sheet-btn:hover:not(:disabled, .go) { background: var(--sh-head); }
 .sheet-btn:disabled { opacity: .45; cursor: default; }
-.sheet-btn.go { background: var(--sh-green); border-color: var(--sh-green); color: #fff; }
+.sheet-qs .sheet-btn.go, .sheet-btn.go { background: var(--sh-green); border-color: var(--sh-green); color: #fff; }
 .sheet-btn.go:hover:not(:disabled) { background: #0f5a37; }
 .sheet-line { display: flex; border-bottom: 1px solid var(--sh-line); min-height: 1.9rem; align-items: center; }
 .sheet-line b { flex: 0 0 3.6rem; text-align: center; font-weight: 600; color: #4b5463; border-right: 1px solid var(--sh-line); }
@@ -53,8 +53,17 @@
 .sheet-values label span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .sheet-values label small { color: #5d6575; font-size: 12px; }
 .sheet-foot { display: flex; justify-content: flex-end; gap: .5rem; padding-top: .5rem; }
-.sheet-qs { margin: 1.5rem 0; padding: 0; list-style: none; counter-reset: q; }
+.sheet-qs { margin: 1.5rem 0; padding: 1.1rem 1.25rem; border: 2px solid #1b2a4a; border-radius: 8px; background: #f8f9fb; }
+.sheet-qs .sheet-qs-title { margin: 0 0 .9rem; font-weight: 700; font-size: 1.15em; }
+.sheet-qs ol { margin: 0; padding: 0; list-style: none; counter-reset: q; }
 .sheet-qs li { margin: 0 0 1rem; padding: 0; counter-increment: q; }
+.sheet-qs li + li { padding-top: 1rem; border-top: 1px solid #d5d9e0; }
+.sheet-qs li:last-child { margin-bottom: 0; }
+.sheet-qs button { --sh-green: #157347; margin-top: .55rem; padding: .4rem 1.1rem; font: 600 15px/1.35 "Segoe UI", system-ui, sans-serif; }
+.sheet-qs [hidden] { display: none; }
+.sheet-answer { margin-top: .7rem; padding: .7rem .9rem; border-left: 4px solid #157347; background: #eaf5ef; outline: none; }
+.sheet-answer p { margin: 0; }
+.sheet-answer p + p { margin-top: .4rem; }
 .sheet-qs label { display: block; margin-bottom: .3rem; }
 .sheet-qs label::before { content: counter(q) ". "; font-weight: 700; }
 .sheet-qs textarea { box-sizing: border-box; display: block; width: 100%; min-height: 2.6rem; padding: .45rem .6rem; border: 1px solid #8e96a3; border-radius: 6px; font: inherit; font-size: 16px; color: inherit; background: #fff; resize: vertical; field-sizing: content; }

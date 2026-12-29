@@ -52,11 +52,23 @@ You step into a new position with Allianz insurance that includes managing some 
 
 Prefer Google Sheets? [Open the same data there](https://t.ly/9CKx-).
 
-<ol class="sheet-qs">
-<li><label for="art-q1">How many pieces are currently or were previously privately owned?</label><textarea id="art-q1" rows="1" placeholder="Your answer"></textarea></li>
-<li><label for="art-q2">How many of those are from the 1500s?</label><textarea id="art-q2" rows="1" placeholder="Your answer"></textarea></li>
-<li><label for="art-q3">How long have our highest-value pieces of art been insured?</label><textarea id="art-q3" rows="1" placeholder="Your answer"></textarea></li>
+<div class="sheet-qs" data-pagefind-ignore>
+<p class="sheet-qs-title">Questions from your new manager</p>
+<ol>
+<li><label for="art-q1">How many pieces are currently or were previously privately owned?</label>
+<textarea id="art-q1" rows="1" placeholder="Your answer"></textarea>
+<button type="button" class="sheet-btn go" disabled>Submit</button>
+<div class="sheet-answer" tabindex="-1" hidden><p><strong>Answer: At least 9, plus the unknowns.</strong></p><p>The sheet has no single way to say "private." Look through the Owner column and you find "Private owner," "Privately owned," "individual owner," "anonymous p. o.," and five versions of "Musk." A filter on the word "private" finds only two of the nine. "Jack Henry" looks like a tenth, but it is a company. Another 48 pieces have an owner that is blank or "Unknown," and any of those could be private too.</p></div></li>
+<li><label for="art-q2">How many of those are from the 1500s?</label>
+<textarea id="art-q2" rows="1" placeholder="Your answer"></textarea>
+<button type="button" class="sheet-btn go" disabled>Submit</button>
+<div class="sheet-answer" tabindex="-1" hidden><p><strong>Answer: 3 or 4.</strong></p><p>Three are clear: 1526, 1590, and "1550-1585." The fourth is dated "btwn 1588-1610," so it might be from the 1500s and might not. Because the column accepts any text, some dates are years, some are ranges, and some are guesses, and you can't reliably sort or count them.</p></div></li>
+<li><label for="art-q3">How long have our highest-value pieces of art been insured?</label>
+<textarea id="art-q3" rows="1" placeholder="Your answer"></textarea>
+<button type="button" class="sheet-btn go" disabled>Submit</button>
+<div class="sheet-answer" tabindex="-1" hidden><p><strong>Answer: No idea.</strong></p><p>The sheet never recorded when any policy started, so no amount of sorting or filtering will answer this. Someone should have thought to track it. Careful database design starts with the questions people will ask, so the data they need gets captured.</p></div></li>
 </ol>
+</div>
 
 ### What ad-hoc tracking costs you
 
