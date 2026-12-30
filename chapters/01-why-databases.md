@@ -2,9 +2,6 @@
 _$_import: a-quiz
 ---
 
-<link rel="stylesheet" href="images/chapter-bar.css">
-<div class="chapter-level">Level 1 Proficiency</div>
-
 We need good databases **because integrity matters**. The word "database" simply refers to a collection of data. That collection can have few or many rules about what the data can be and who can change it. Spreadsheets have few rules--they simply *hold* data. Good databases have **constraints&#x20;**&#x77;hich are carefully designed to *defend* that data. A flat file will accept anything you type even if it will cause problems; a good database rejects bad data the moment it arrives. This chapter is about three ways well-designed databases preserve **data integrity**— and why that is so important when we are creating a digital product.
 
 ::: {.learning}
@@ -34,9 +31,11 @@ In a person, integrity means keeping your word even when nobody is checking. In 
 
 People tend to track information in whatever is handy, and that is usually a spreadsheet. It works well while the list is short and one person looks after it. Then the list grows, more people edit it, and each of them has a different way of writing a name, a date, or they delete something unexpectedly. The spreadsheet accepts all of it. The trouble shows up later, when someone asks a simple question and the data can't answer it.
 
-A database draws the chalk line for you. You set the rules when you create a table, and the database holds every new piece of data to them. Before you build one, spend a few minutes with a spreadsheet that has no rules and see how far you get.
+A database can be built with chalk lines, and that integrity has enormous value, especially as data grows larger and more complex. You set the rules, and the database management software holds every new or changed data to those rules. Before you build one, spend a few minutes with a spreadsheet that has no rules:
 
 <link rel="stylesheet" href="images/is302.css">
+
+<div class="touchpoint" data-label="Messy spreadsheets"></div>
 
 ## Warm-up: the art-insurance sheet
 
@@ -81,6 +80,8 @@ When a spreadsheet is the only rulebook, the answers get messy fast — nine-plu
 - Invites data errors (wrong types, impossible values)
 - Invites user errors (duplicates, typos, blanks)
 - Needed information turns out to be missing entirely
+
+<div class="touchpoint" data-label="Tables without rules"></div>
 
 ## Good databases RULE
 
@@ -127,6 +128,8 @@ as a table.</p>
 <pre class="codeblock"><span class="k">SELECT</span> * <span class="k">FROM</span> art;   <span class="c">-- which Scream is which? who is the nameless piece?</span></pre></div>
 </div>
 </div>
+
+<div class="touchpoint" data-label="Primary keys"></div>
 
 ## Identity: primary keys
 
@@ -187,6 +190,8 @@ A **primary key** is one column (or a set of columns) that uniquely identifies e
 <p>The primary key makes a second row with <code>art_id</code> 1 impossible. Two paintings can share a name; they cannot share an identity.</p></div></div>
 </div>
 </div>
+
+<div class="touchpoint" data-label="Constraints"></div>
 
 ## Constraints
 
@@ -264,6 +269,8 @@ b) It's stored as 0
 *c) The insert is refused — the data type is a constraint
 > The column's data type is a constraint like any other, and it is checked on every insert.
 ```
+
+<div class="touchpoint" data-label="Foreign keys"></div>
 
 ## Relationships: foreign keys
 
@@ -351,18 +358,6 @@ Two identical rows — which Maya is which?
 
 If every attribute is identical, the entities are indistinguishable — they are the *exact same* entity. So a class allows no duplicates, which is exactly why you need a primary key.
 
-### Final quiz
-
-Answer this correctly to earn **Level 1 Proficiency**.
-
-```a-quiz
-1. Two rows share every value. In a well-designed table, what does that mean?
-a) Two different things that happen to match
-*b) The same entity — duplicates aren't allowed
-c) A database error you can ignore
-> Identical attributes mean identical entity; a class allows no duplicates.
-```
-
 **Goal:** feel the difference between data that can lie to you and data that can't.
 
 ## Using AI for basic design
@@ -392,6 +387,12 @@ You don't skip arithmetic just because you own a calculator. What you can build 
 <img src="images/karl-maeser.jpg" alt="Portrait of Karl G. Maeser" width="539" height="495">
 <div><p>"Be yourself, but always be your better self."</p><p>— Karl G. Maeser</p></div>
 </blockquote>
+
+## Earn Level 1
+
+Show what you know, and Level 1 is yours. You can take the quiz as many times as you need.
+
+<p><a class="assessment" data-level="1" href="images/quiz-why-databases.json">Take the Level 1 quiz</a></p>
 
 <script>document.body.dataset.slug='why-databases';</script>
 <script type="module" src="images/lab.js"></script>
