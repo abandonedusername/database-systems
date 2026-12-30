@@ -64,9 +64,44 @@
           "filename": "11.html"
         },
         {
+          "id": "creating-tables",
+          "title": "Creating and Manipulating Tables",
+          "filename": "12.html"
+        },
+        {
+          "id": "inserting-data",
+          "title": "Inserting Data",
+          "filename": "13.html"
+        },
+        {
+          "id": "joining-tables",
+          "title": "Joining Tables",
+          "filename": "14.html"
+        },
+        {
+          "id": "advanced-joins",
+          "title": "Advanced Joins",
+          "filename": "15.html"
+        },
+        {
+          "id": "subqueries",
+          "title": "Working with Subqueries",
+          "filename": "16.html"
+        },
+        {
           "id": "views",
           "title": "Using Views",
-          "filename": "12.html"
+          "filename": "17.html"
+        },
+        {
+          "id": "constraints-indexes-triggers",
+          "title": "Constraints, Indexes, and Triggers",
+          "filename": "18.html"
+        },
+        {
+          "id": "normalization",
+          "title": "Database Modeling and Normalization",
+          "filename": "19.html"
         }
       ]
     }
