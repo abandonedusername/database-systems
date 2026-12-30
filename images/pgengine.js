@@ -171,7 +171,9 @@ export function renderResult(r, max = MAX_ROWS, hint = '', numbered = false) {
  * @returns {{html: string, announce: string}}
  */
 export function renderCards(out, ms = null, sql = '') {
-  const list = Array.isArray(out) ? out : [out];
+  // PGlite's affectedRows is a running total over the whole script; each card wants its own.
+  const list = (Array.isArray(out) ? out : [out]).map((r, i, all) =>
+    r && r.affectedRows != null && i ? { ...r, affectedRows: r.affectedRows - (all[i - 1]?.affectedRows ?? 0) } : r);
   const stmts = splitStatements(sql || '');
   const said = i => stmts.length === list.length ? describe(stmts[i], list[i] && list[i].affectedRows) : null;
   const done = list.map(r => renderResult(r, MAX_ROWS, '', true));

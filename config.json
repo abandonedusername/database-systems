@@ -84,24 +84,29 @@
           "filename": "15.html"
         },
         {
+          "id": "inheritance",
+          "title": "Inheritance, Aggregation, and Composition",
+          "filename": "16.html"
+        },
+        {
           "id": "subqueries",
           "title": "Working with Subqueries",
-          "filename": "16.html"
+          "filename": "17.html"
         },
         {
           "id": "views",
           "title": "Using Views",
-          "filename": "17.html"
+          "filename": "18.html"
         },
         {
           "id": "constraints-indexes-triggers",
-          "title": "Constraints, Indexes, and Triggers",
-          "filename": "18.html"
+          "title": "Constraints and Indexes",
+          "filename": "19.html"
         },
         {
           "id": "normalization",
           "title": "Database Modeling and Normalization",
-          "filename": "19.html"
+          "filename": "20.html"
         }
       ]
     }

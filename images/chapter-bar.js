@@ -34,12 +34,15 @@ function count() {
   for (const el of document.querySelectorAll('div.a-quiz')) {
     const root = el.shadowRoot; if (!root) continue;
     if (!seen.has(el)) { seen.add(el); watch.observe(root, what); }
-    // The quiz forgets answers on reload, so the right ones are remembered here.
-    const first = el.dataset.barKey ||= root.querySelector('.prompt')?.textContent || '';
-    if (root.querySelector('.feedback.is-correct:not([hidden])') && !right.has(first)) {
-      right.add(first); try { localStorage.setItem(KEY, JSON.stringify([...right])); } catch { /* not saved */ }
+    // The quiz forgets answers on reload, so the right ones are remembered here. It shows one
+    // question at a time; a quiz of several is done when that many of its questions are right.
+    const prompt = root.querySelector('.prompt')?.textContent || '', first = el.dataset.barKey ||= prompt;
+    const total = el.dataset.barTotal ||= root.querySelector('.progress')?.textContent.match(/of (\d+)/)?.[1] || 1;
+    const key = prompt === first ? first : first + ' | ' + prompt;
+    if (prompt && root.querySelector('.feedback.is-correct:not([hidden])') && !right.has(key)) {
+      right.add(key); try { localStorage.setItem(KEY, JSON.stringify([...right])); } catch { /* not saved */ }
     }
-    add(el, right.has(first));
+    add(el, [...right].filter(k => k === first || k.startsWith(first + ' | ')).length >= total);
   }
   const last = [...document.querySelectorAll('.tryit, .sheet-qs .sheet-answer, div.a-quiz')].at(-1), earned = Boolean(done[items.indexOf(last)]);
   if (level && last) {

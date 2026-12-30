@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="560" height="250" role="img" aria-label="Person is the superclass of Guardian and Child; disjoint, incomplete" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#1b2a4a"><rect width="560" height="250" fill="#fff"/>
+<rect x="200" y="14" width="160" height="40" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="280.0" y="41" text-anchor="middle" font-weight="600" font-size="19">Person</text>
+<path d="M280 54l-11 18h22z" fill="#fff" stroke="#1b2a4a" stroke-width="2"/>
+<path d="M280 72V110" fill="none" stroke="#1b2a4a" stroke-width="2"/>
+<path d="M120 180V110H440V180" fill="none" stroke="#1b2a4a" stroke-width="2"/>
+<text x="280.0" y="132" text-anchor="middle" font-size="16">(disjoint, incomplete)</text>
+<rect x="40" y="180" width="160" height="40" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="120.0" y="207" text-anchor="middle" font-weight="600" font-size="19">Guardian</text>
+<rect x="360" y="180" width="160" height="40" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="440.0" y="207" text-anchor="middle" font-weight="600" font-size="19">Child</text>
+</svg>

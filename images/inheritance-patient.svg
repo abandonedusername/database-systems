@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="Patient and Employee are subclasses of Person; a primary care physician cares for patients" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#1b2a4a"><rect width="760" height="440" fill="#fff"/>
+<rect x="420" y="14" width="190" height="179" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="515.0" y="41" text-anchor="middle" font-weight="600" font-size="19">Person</text>
+<path d="M420 54h190" stroke="#1b2a4a" stroke-width="2"/>
+<text x="432" y="79">first_name</text>
+<text x="432" y="104">last_name</text>
+<text x="432" y="129">birth_date</text>
+<text x="432" y="154">cell_phone</text>
+<text x="432" y="179">email</text>
+<path d="M515 193l-11 18h22z" fill="#fff" stroke="#1b2a4a" stroke-width="2"/>
+<path d="M515 211V250" fill="none" stroke="#1b2a4a" stroke-width="2"/>
+<path d="M410 310V250H640V310" fill="none" stroke="#1b2a4a" stroke-width="2"/>
+<text x="525.0" y="272" text-anchor="middle" font-size="16">(overlapping, incomplete)</text>
+<rect x="310" y="310" width="200" height="104" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="410.0" y="337" text-anchor="middle" font-weight="600" font-size="19">Patient</text>
+<path d="M310 350h200" stroke="#1b2a4a" stroke-width="2"/>
+<text x="322" y="375">carrier</text>
+<text x="322" y="400">policy_number</text>
+<rect x="550" y="310" width="180" height="104" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="640.0" y="337" text-anchor="middle" font-weight="600" font-size="19">Employee</text>
+<path d="M550 350h180" stroke="#1b2a4a" stroke-width="2"/>
+<text x="562" y="375">hire_date</text>
+<text x="562" y="400">wage</text>
+<rect x="30" y="150" width="210" height="40" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="135.0" y="177" text-anchor="middle" font-weight="600" font-size="16">Primary_Care_Physician</text>
+<path d="M135 190V360H310" fill="none" stroke="#1b2a4a" stroke-width="2"/>
+<text x="145" y="212" text-anchor="start" >0..1</text>
+<text x="300" y="350" text-anchor="end" >1..*</text>
+<text x="205" y="384" text-anchor="middle" >cares for</text>
+</svg>

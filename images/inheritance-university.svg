@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" role="img" aria-label="University model: Student and Employee are subclasses of Person; Faculty and Staff are subclasses of Employee" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#1b2a4a"><rect width="760" height="520" fill="#fff"/>
+<rect x="170" y="14" width="180" height="104" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="260.0" y="41" text-anchor="middle" font-weight="600" font-size="19">Person</text>
+<path d="M170 54h180" stroke="#1b2a4a" stroke-width="2"/>
+<text x="182" y="79">first_name</text>
+<text x="182" y="104">last_name</text>
+<path d="M260 118l-11 18h22z" fill="#fff" stroke="#1b2a4a" stroke-width="2"/>
+<path d="M260 136V172" fill="none" stroke="#1b2a4a" stroke-width="2"/>
+<path d="M120 232V172H420V232" fill="none" stroke="#1b2a4a" stroke-width="2"/>
+<text x="270.0" y="194" text-anchor="middle" font-size="16">(overlapping, complete)</text>
+<rect x="20" y="232" width="200" height="104" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="120.0" y="259" text-anchor="middle" font-weight="600" font-size="19">Student</text>
+<path d="M20 272h200" stroke="#1b2a4a" stroke-width="2"/>
+<text x="32" y="297">gpa</text>
+<text x="32" y="322">date_admitted</text>
+<rect x="330" y="232" width="180" height="79" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="420.0" y="259" text-anchor="middle" font-weight="600" font-size="19">Employee</text>
+<path d="M330 272h180" stroke="#1b2a4a" stroke-width="2"/>
+<text x="342" y="297">date_hired</text>
+<path d="M420 311l-11 18h22z" fill="#fff" stroke="#1b2a4a" stroke-width="2"/>
+<path d="M420 329V368" fill="none" stroke="#1b2a4a" stroke-width="2"/>
+<path d="M270 400V368H570V400" fill="none" stroke="#1b2a4a" stroke-width="2"/>
+<text x="420.0" y="390" text-anchor="middle" font-size="16">(disjoint, complete)</text>
+<rect x="170" y="400" width="200" height="104" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="270.0" y="427" text-anchor="middle" font-weight="600" font-size="19">Faculty</text>
+<path d="M170 440h200" stroke="#1b2a4a" stroke-width="2"/>
+<text x="182" y="465">terminal_degree</text>
+<text x="182" y="490">institution</text>
+<rect x="480" y="400" width="180" height="79" fill="#f4f7fb" stroke="#1b2a4a" stroke-width="2"/><text x="570.0" y="427" text-anchor="middle" font-weight="600" font-size="19">Staff</text>
+<path d="M480 440h180" stroke="#1b2a4a" stroke-width="2"/>
+<text x="492" y="465">job_title</text>
+</svg>
