@@ -267,3 +267,5 @@ Before wrapping up this two-lesson discussion on joins, it is worthwhile to summ
 ## Summary
 
 This lesson was a continuation of the last lesson on joins. This lesson started by teaching you how and why to use aliases, and then continued with a discussion on different join types and various forms of syntax used with each. You also learned how to use aggregate functions with joins, how a join can inflate a total, and some important do's and don'ts to keep in mind when working with joins.
+
+<script type="module" src="images/sandbox-button.js"></script>

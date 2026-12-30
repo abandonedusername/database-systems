@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SQL Sandbox · Database Design and Management</title>
+<link rel="stylesheet" href="sandbox-theme.css">
+<link rel="modulepreload" href="cmeditor.js">
+<link rel="modulepreload" href="schema.js">
+<link rel="modulepreload" href="codemirror.bundle.js?v=4">
+<script>try{var t=localStorage.getItem('is302.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var c=localStorage.getItem('is302.codetheme');if(c==='dark')document.documentElement.dataset.codeTheme='dark'}catch(e){}</script>
+<style>
+  /* Site extensions — theme tokens only, so this stays on-theme.
+     Everything here is either a copy of a pattern that already exists on another
+     page (marked as such) or a rule this page alone needs. Nothing goes in
+     theme.css. */
+
+  /* The .plain layout modifier this page used to carry is gone: no page parks a
+     practice pane beside the lesson any more, so rail | content is the theme's
+     default .layout. Keeping the copy here would have been actively wrong — it
+     pinned the single-column switch at 1100px, and the rail is a persistent rail
+     down to 880px now. */
+
+  /* No eyebrow and no lead: the page is a tool, and a student who clicked
+     "Sandbox" does not need to be told where they are or what a sandbox is.
+     Half the type and half the band of a lesson masthead, for the same reason: on a
+     page that is all workspace, the title only has to name the place. */
+  .masthead { padding: clamp(.7rem, 1.5vw, 1.05rem) clamp(1.25rem, 3vw, 2rem)
+                       clamp(.75rem, 1.5vw, 1.1rem); }
+  .masthead h1 { font-size: calc(var(--text-xl) / 2); }
+  /* "live postgres" is true of the whole page, not just the editor, so it sits in
+     the title band -- opposite the title, on its baseline. */
+  .masthead { display: flex; align-items: baseline; gap: var(--s3); }
+  .masthead > .eyebrow { display: block; margin: 0 0 0 auto; }
+  .masthead > .reset { align-self: center; white-space: nowrap; }
+
+  /* The rail starts collapsed here -- see app.js. It collapses to a strip and stays
+     a rail; it used to borrow the narrow-screen drawer at every width, which moved
+     the navigation to a hamburger in the top bar. */
+
+  /* The workspace, stacked in the order the work happens: look at the schema, write
+     the query, read what came back. One full-width column throughout -- an ERD and a
+     result set are both wide rather than tall, and side-by-side panels gave each of
+     them half a screen to be wide in. */
+  .lesson { max-width: none; }
+
+  /* ---- workspaces -------------------------------------------------------
+     A workspace is the schema, the editor and the results held together as one
+     thing, because that is the unit a student works in. Up to five of them sit on
+     the page; the ground under each is tinted a step further from the page so the
+     eye can tell where one ends without a heavy border doing it. Both themes get
+     this for free -- the mix is against --ground, which flips with the theme. */
+  .region:first-of-type { margin-top: var(--s6); }
+  .region { background: color-mix(in oklab, var(--ground), var(--accent) 8%);
+            border: 1px solid var(--rule); border-radius: var(--radius);
+            padding: var(--s3) var(--s4) var(--s6); margin-top: var(--s6); }
+  .region:nth-of-type(2) { background: color-mix(in oklab, var(--ground), var(--accent) 14%); }
+  .region:nth-of-type(3) { background: color-mix(in oklab, var(--ground), var(--accent) 20%); }
+  .region:nth-of-type(4) { background: color-mix(in oklab, var(--ground), var(--accent) 26%); }
+  .region:nth-of-type(5) { background: color-mix(in oklab, var(--ground), var(--accent) 32%); }
+
+  .rhead { display: flex; align-items: baseline; gap: var(--s3); }
+  .rtitle { font-size: var(--text-sm); letter-spacing: .06em; text-transform: uppercase;
+            color: var(--muted); margin: 0; }
+  .rclose { margin-left: auto; font: inherit; font-size: var(--text-xs); line-height: 1;
+            color: var(--muted); background: none; border: 0; padding: .2rem .35rem;
+            cursor: pointer; border-radius: 4px; }
+  .rclose:hover { color: var(--ink); background: var(--tile); }
+  .rsave { margin-left: auto; }
+  .rsave:not([hidden]) + .rclose { margin-left: 0; }
+  /* saved-workspace list (#wsdlg) */
+  #wsdlg { width: min(40rem, calc(100vw - 2rem)); }
+  .wsnote:empty { display: none; }
+  .wsgroup { margin: var(--s4) 0 var(--s2); font-size: var(--text-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .wsrow { display: flex; align-items: center; gap: var(--s3); padding: .5rem 0; border-top: 1px solid var(--rule); }
+  .wsrow > div { flex: 1; min-width: 0; }
+  .wsrow b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wsrow small { color: var(--muted); }
+  /* The grid's top margin is the gap under the masthead; inside a workspace the
+     title is already doing that job. */
+  .region .sbgrid { margin-top: var(--s3); }
+
+  .sbadd { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); }
+  .sbadd .hint { font-size: var(--text-xs); color: var(--muted); }
+  #addregion:disabled { opacity: .45; cursor: default; }
+  .sbgrid { display: grid; grid-template-columns: minmax(0, 1fr);
+            gap: var(--s4); align-items: start; margin-top: var(--s6); }
+  /* The pane is as tall as the drawing, capped at 70vh. It used to be a 40vh scroll
+     box, which meant a table created by a CREATE TABLE could be drawn below the
+     visible area with nothing to say so -- it looked like the diagram had not
+     updated. The drag handle below is still there to shrink it. */
+  .sbschema .schema { max-height: 70vh; }
+  /* the theme's 19rem is sized for a 320px side panel; this page is the tool */
+  .sbgrid .sqlbox textarea { min-height: 22rem; }
+  /* four controls in the row — keep each label on one line, and let the row wrap
+     so a narrow editor column drops the hint to a second line instead of crushing it */
+  .runrow { flex-wrap: wrap; }
+  .runrow button { white-space: nowrap; }
+  .runrow .hint { flex: 1 1 8rem; min-width: 0; }
+
+  .sbres .result { overflow: auto; }
+  /* split editor, split results: each pane's runs land in the column under it (sandbox.js) */
+  .sbres .result.rsplit.show { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); align-items: start; }
+  .rslot { min-width: 0; }
+  /* One card per statement. Each scrolls on its own with its header row pinned, so
+     every statement's result is in view at once instead of one long page of rows.
+     A single result gets most of the screen; several share it. --tile, because that
+     is the ground the rows scroll under. */
+  /* The card itself (.rblock, .rcard-h, .rbody, row numbers) is in theme.css, shared
+     with every other runner; below are only the Sandbox's extras: dragging, the tools. */
+  /* Cards sit in rows: side by side within a row (wrapping if it outgrows the pane),
+     rows stacked. Drag a header to move a card to another row or into a new one
+     (sandbox.js). The gap between rows is where a new row is dropped; while dragging
+     the rows are outlined so it can be seen. Outline, not border or padding: nothing
+     may shift under the pointer when a drag starts. */
+  .rcards.rdragging .rrow { outline: 1px dashed var(--hover-line); outline-offset: 6px; border-radius: var(--radius); }
+  .rcard-h { cursor: grab; touch-action: none; user-select: none; }
+  .rcard-h:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .rblock.rmoving { opacity: .55; box-shadow: 0 0 0 2px var(--accent); }
+  .rblock.rmoving .rcard-h { cursor: grabbing; }
+  .rtools { display: inline-flex; gap: .15rem; }
+  .ricon { display: inline-flex; color: var(--muted); background: none; border: 0; padding: .2rem; border-radius: 4px; cursor: pointer; }
+  .ricon:hover { color: var(--accent-ink); background: var(--tile); }
+  .ricon.done { color: var(--ok-ink); }
+  /* Column widths: drag a header's right edge (sandbox.js). The first drag fixes every
+     column at its current width; from then on cells clip rather than push. */
+  .sbres .rbody th:not(.rn)::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 7px; cursor: col-resize; border-right: 2px solid transparent; }
+  .sbres .rbody th:not(.rn):hover::after { border-right-color: var(--hover-line); }
+  .sbres .rbody table.rfixed { table-layout: fixed; min-width: 0; }
+  .sbres .rbody table.rfixed td, .sbres .rbody table.rfixed th { overflow: hidden; text-overflow: ellipsis; }
+
+  /* The live schema diagram's styles live in theme.css now: the markup is SVG
+     and four pages share it, so four copies was four places to get wrong. */
+
+  /* Staggered widths. Full-width tiles stack into one undifferentiated column and
+     a student scanning for a table name has no landmarks; varying the width gives
+     the eye an edge to count along, and leaves the FK elbows room to route. The
+     cycle is 4 long so neighbours never share a width. */
+  /* Fold and resize, on all three cards.
+     Collapse is a button rather than <details>/<summary>, because the Schema head
+     carries a <select> and two zoom buttons and a click on any control inside a
+     <summary> also toggles it.
+     Resize is the browser's own handle -- `resize` needs a non-visible overflow and
+     a real height to drag from, which is why these are `height`, not `max-height`. */
+  .panel-head > b { margin-right: auto; }
+  /* the schema picker sits right after its title, so the title does not push it away */
+  .sbschema .panel-head > b { margin-right: 0; }
+  .pfold { font: inherit; font-size: 1rem; line-height: 1; color: var(--muted);
+           background: none; border: 0; padding: .15rem .3rem; cursor: pointer; }
+  .pfold:hover { color: var(--ink); }
+  .pdl { display: inline-flex; color: var(--muted); background: none; border: 0;
+         padding: .1rem; cursor: pointer; }
+  .pdl:hover:enabled { color: var(--accent-ink); }
+  .pdl:disabled { opacity: .35; cursor: default; }
+  /* ---- Ask the TA (askta.js; feature-flagged) ---- */
+  .askta-btn { position: fixed; right: var(--s4); bottom: var(--s4); z-index: 40; width: 3rem; height: 3rem;
+               border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-on);
+               font: 700 1.3rem/1 ui-monospace, Consolas, monospace; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .askta-btn:hover { filter: brightness(1.06); }
+  .askta-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+  .askta { position: fixed; right: var(--s4); bottom: calc(var(--s4) + 3.6rem); z-index: 40;
+           width: min(26rem, calc(100vw - 2rem)); max-height: min(70vh, 40rem); display: flex; flex-direction: column;
+           background: var(--tile); color: var(--ink); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .askta[hidden] { display: none; }
+  .askta-head { display: flex; align-items: center; justify-content: space-between; padding: .6rem .8rem; border-bottom: 1px solid var(--rule); }
+  .askta-x { background: none; border: 0; font-size: 1.2rem; color: var(--muted); cursor: pointer; line-height: 1; }
+  .askta-note { margin: .5rem .8rem 0; font-size: var(--text-xs); color: var(--muted); }
+  .askta-log { flex: 1; overflow-y: auto; padding: .6rem .8rem; display: grid; gap: .5rem; align-content: start; }
+  .askta-msg { font-size: var(--text-sm); line-height: 1.5; }
+  .askta-msg p { margin: 0 0 .4rem; }
+  .askta-msg.me { justify-self: end; background: var(--ground); border-radius: var(--radius); padding: .35rem .6rem; max-width: 85%; }
+  .askta-msg.look, .askta-msg.wait { font-size: var(--text-xs); color: var(--muted); }
+  .askta-msg.err { color: var(--bad-ink); }
+  .askta-code { background: var(--editor-input); border: 1px solid var(--editor-line); border-radius: 4px; padding: .45rem .6rem;
+                overflow-x: auto; font-size: var(--text-xs); margin: .3rem 0; }
+  .askta-form { display: flex; gap: .5rem; padding: .6rem .8rem; border-top: 1px solid var(--rule); align-items: flex-end; }
+  .askta-form textarea { flex: 1; resize: none; font: inherit; font-size: var(--text-sm); padding: .4rem .5rem;
+                         border: 1px solid var(--editor-line); border-radius: 4px; background: var(--editor-input); color: var(--ink); }
+
+  /* ---- toasts: every copy and download says what it did ---- */
+  .toasts { position: fixed; left: 50%; bottom: var(--s4); transform: translateX(-50%); z-index: 50;
+            display: grid; gap: var(--s2); justify-items: center; width: min(34rem, calc(100vw - 2rem)); pointer-events: none; }
+  .toast { background: var(--dark); color: #fff; border-radius: var(--radius); padding: .6rem .95rem;
+           font-size: var(--text-sm); line-height: 1.45; box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+           border-left: 3px solid var(--accent); transition: opacity .3s, transform .3s; }
+  .toast.bad { border-left-color: var(--bad); }
+  .toast.out { opacity: 0; transform: translateY(6px); }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+  .rbody .rcut { color: var(--warn-ink); margin: .5rem .75rem; max-width: 60ch; }
+  /* ---- editor: tabs, split, history (edtabs.js) ---- */
+  /* equal room on both sides: the head's gap plus this margin */
+  .edq { margin: 0 var(--s4); flex: 1 1 12rem; min-width: 0; font: inherit; font-size: var(--text-sm); color: var(--ink); background: var(--tile); border: 1px solid var(--rule); border-radius: var(--radius); padding: .3rem .55rem; }
+  .edq:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  /* once a question is written it reads as the card's title, not a hint */
+  .edq:not(:placeholder-shown) { font-size: 1rem; font-weight: 600; color: var(--accent-ink); background: none; border-color: transparent; border-left: 3px solid var(--accent); border-radius: 0; }
+  .edq:not(:placeholder-shown):hover, .edq:not(:placeholder-shown):focus { border-color: var(--rule); border-left-color: var(--accent); }
+  .psplit[aria-pressed="true"], .phist[aria-pressed="true"] { color: var(--accent-ink); }
+  .edwrap { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: var(--s3); margin: 0 var(--s4); align-items: start; }
+  .edwrap.hist-closed { grid-template-columns: minmax(0, 1fr); }
+  .edwrap.hist-closed .edhist { display: none; }
+  .edpanes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .edpanes[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 900px) {
+    .edwrap { grid-template-columns: minmax(0, 1fr); }
+    .edpanes[data-n="2"] { grid-template-columns: minmax(0, 1fr); }
+    .sbres .result.rsplit.show { grid-template-columns: minmax(0, 1fr); }
+  }
+  .edpane .sqlbox { margin: 0; }
+  /* download, floating over the editor's top right: faint until pointed at or focused */
+  .edpane .sqlbox { position: relative; }
+  .eddl { position: absolute; top: .4rem; right: .55rem; z-index: 5; display: inline-flex; padding: .3rem;
+          border: 1px solid var(--rule); border-radius: var(--radius); background: var(--tile);
+          color: var(--muted); cursor: pointer; opacity: .45; transition: opacity .15s; }
+  .eddl:hover, .eddl:focus-visible { opacity: 1; color: var(--accent-ink); border-color: var(--accent-ink); }
+  /* each pane's own Run, under its editor */
+  .edpane .runrow { padding: .6rem 0 0; }
+  .edwrap { margin-bottom: var(--s4); }
+  .edtabs { display: flex; align-items: flex-end; gap: 2px; overflow-x: auto; }
+  .edtab { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-bottom: 0;
+           border-radius: var(--radius) var(--radius) 0 0; background: var(--ground); white-space: nowrap; }
+  .edtab.on { background: var(--editor-input); border-color: var(--editor-line); }
+  .edtab.moving { opacity: .5; }
+  .edtab.dropb { box-shadow: inset 2px 0 0 var(--accent); }
+  .edtab.dropa { box-shadow: inset -2px 0 0 var(--accent); }
+  .edtab button { font: inherit; background: none; border: 0; cursor: pointer; color: var(--muted); }
+  .edtab .edtab-name { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs); padding: .3rem .2rem .3rem .6rem; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+  .edtab.on .edtab-name { color: var(--ink); font-weight: 700; }
+  /* room to write before the first keystroke; CodeMirror grows past it */
+  .edpane .cm-editor { min-height: 12rem; }
+  .edtab .edtab-ren { padding: .2rem .15rem; line-height: 0; opacity: .55; }
+  .edtab .edtab-ren:hover { opacity: 1; color: var(--accent-ink); }
+  /* inline rename box, for a tab or a workspace title */
+  .inedit { font: inherit; font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs);
+            padding: .15rem .35rem; border: 1px solid var(--accent); border-radius: 4px;
+            background: var(--tile); color: var(--ink); text-transform: none; letter-spacing: 0; }
+  .rtitle .inedit { font-size: var(--text-sm); }
+  .redit { display: inline-flex; background: none; border: 0; padding: .15rem; color: var(--muted); cursor: pointer; opacity: .7; }
+  .redit:hover { opacity: 1; color: var(--accent-ink); }
+  .edtab-x { padding: .2rem .45rem .25rem .25rem; line-height: 1; }
+  .edtab-x:hover, .edtab-name:hover { color: var(--ink); }
+  .edtab-add { font: inherit; background: none; border: 0; cursor: pointer; color: var(--muted); padding: .2rem .55rem; }
+  .edtab-add:hover { color: var(--accent-ink); }
+  /* with two panes, the one Run acts on is marked */
+  .edpane.edfocus .sqlbox { border-color: var(--accent); }
+  .edhist h3 { font-size: var(--text-sm); margin: .3rem 0 var(--s2); }
+  /* One line per statement; about five show, the rest scroll. */
+  .edhist-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px;
+                 max-height: calc(5 * 2rem + 4 * 3px); overflow-y: auto; }
+  .edhist-list button { display: flex; align-items: center; gap: .45rem; width: 100%; height: 2rem; text-align: left;
+                        font: inherit; cursor: pointer; background: var(--ground); border: 1px solid var(--rule);
+                        border-radius: var(--radius); padding: 0 .55rem; }
+  .edhist-list button:hover { border-color: var(--accent-ink); }
+  .edhist-mark { flex: none; font-size: var(--text-xs); }
+  .edhist-mark.ok { color: var(--ok-ink); }
+  .edhist-mark.bad { color: var(--bad-ink); }
+  .edhist-sql { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs); color: var(--ink);
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .edhist-empty { font-size: var(--text-xs); color: var(--muted); }
+  .pfold[aria-expanded="false"] { transform: rotate(-90deg); }
+  .panel.folded > :not(.panel-head) { display: none; }
+  .panel.folded .panel-head { margin-bottom: 0; border-bottom: 0; }
+
+  .sbgrid .schema, .sbgrid .sqlbox, .sbgrid .result { resize: vertical; overflow: auto; }
+  /* the one pane that scrolls sideways on purpose: zoom past its width is a zoom,
+     not an overflow, so the theme's shrink-to-fit cap is off here */
+  .sbschema .serd { max-width: none; }
+  /* The drag writes an inline `height`. The max-heights above are only the STARTING
+     size, so they have to stop applying the moment the student has set one -- and
+     the editor, which otherwise stops at CodeMirror's own 34em, with them. */
+  .sbgrid [style*="height"] { max-height: none; }
+  .sbgrid .sqlbox[style*="height"] .cmhost,
+  .sbgrid .sqlbox[style*="height"] .cm-editor { height: 100%; max-height: none; }
+
+  /* zoom, left of the dataset picker. The group takes the auto margin that used
+     to be on .dspick, so the two sit together at the right end of the head. */
+  .szoom { display: inline-flex; align-items: center; gap: var(--s1); }
+  /* the zoom group starts the right-hand cluster, so it takes the auto margin and
+     everything after it (the picker, the download icon) rides along */
+  .panel-head > .szoom { margin-left: auto; }
+  .szoom button { font: inherit; font-size: var(--text-xs); line-height: 1;
+                  background: var(--ground); color: var(--ink);
+                  border: 1px solid var(--tile); border-radius: 4px;
+                  padding: .15rem .4rem; cursor: pointer; }
+  .szoom button:hover { background: var(--tile); }
+  .szoom output { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-xs);
+                  color: var(--muted); min-width: 3.2em; text-align: center; }
+  .dspick { font: inherit; font-size: var(--text-xs);
+            background: var(--ground); color: var(--ink);
+            border: 1px solid var(--tile); border-radius: 4px; padding: .1rem .3rem; }
+  /* Attribution for the CC BY data set. Quiet, but it has to be readable. */
+  .sbcredit { font-size: var(--text-xs); color: var(--muted); margin: 1.25rem 0 0; }
+  .sbcredit a { color: inherit; text-decoration: underline; }
+  body { background-image: none; } /* the stripe behind the website menu */
+  .lesson { padding: 1rem clamp(.75rem, 2vw, 2rem) 2rem; margin: 0; }
+</style>
+</head>
+<body data-slug="sandbox">
+
+<a class="skip-link sr-only" href="#lesson">Skip to main content</a>
+
+<main class="lesson" id="lesson" tabindex="-1">
+    <div class="masthead">
+      <h1>SQL Sandbox</h1>
+      <span class="eyebrow">live postgres</span>
+      <button class="chip reset" id="resetdb" type="button" disabled aria-busy="true"
+              title="Stops a running query and rebuilds every workspace's database with its sample data. Your SQL stays put.">Reset sandbox ⟲</button>
+      <button class="chip" id="adddb" type="button" disabled aria-busy="true"
+              title="Load one of 5 public databases into this sandbox">+ Add a database</button>
+    </div>
+
+    <div id="regions"></div>
+
+    <div class="sbadd">
+      <button class="chip" type="button" id="addregion">+ Add a workspace</button>
+      <button class="chip" type="button" id="opensaved" hidden>Open a saved workspace</button>
+      <span class="hint" id="addnote"></span>
+    </div>
+
+    <dialog class="authmodal" id="wsdlg" aria-labelledby="wsdlgTitle">
+      <button class="authmodal-close" type="button" id="wsclose" aria-label="Close">&times;</button>
+      <div class="authmodal-inner">
+        <h2 id="wsdlgTitle">Saved workspaces</h2>
+        <p class="wsnote" role="status"></p>
+        <div id="wslist"></div>
+      </div>
+    </dialog>
+
+    <dialog class="authmodal" id="resetconfirm" aria-labelledby="resetTitle">
+      <form method="dialog" class="authmodal-inner">
+        <h2 id="resetTitle">Reset all sandbox data to default?</h2>
+        <p>Tables and schemas you created are permanently lost, and every workspace but the
+           first one closes. Databases you added are kept.</p>
+        <button class="alt" type="submit" value="cancel" autofocus>Cancel</button>
+        <button class="go" type="submit" value="reset" style="margin-top: var(--s3)">Reset sandbox</button>
+      </form>
+    </dialog>
+
+    <dialog class="dbpick" id="dbcatalog" aria-labelledby="dbcatTitle">
+      <div class="dbpick-head">
+        <h2 id="dbcatTitle">Add a database</h2>
+        <button class="dbpick-x" type="button" id="dbcatclose" aria-label="Close">✕</button>
+        <label class="dbpick-filter">
+          <span class="sr-only">Filter the list</span>
+          <input type="search" id="dbcatfilter" placeholder="Filter by name or what it teaches"
+                 autocomplete="off" spellcheck="false">
+        </label>
+        <p class="dbpick-slots" id="dbcatslots" aria-live="polite"></p>
+      </div>
+      <ul class="dbpick-list" id="dbcatlist"></ul>
+      <p class="dbpick-foot">Loading a database builds it inside this sandbox as a schema of
+        its own. It does not count against the three schemas you can create yourself.</p>
+    </dialog>
+
+    <template id="regiontpl">
+      <section class="region">
+        <div class="rhead">
+          <h2 class="rtitle"><span class="rname"></span></h2>
+          <button class="redit" type="button" title="Rename this workspace" aria-label="Rename this workspace"></button>
+          <button class="chip rsave" type="button" hidden>Save workspace</button>
+          <button class="rclose" type="button" title="Close this workspace"
+                  aria-label="Close this workspace">✕</button>
+        </div>
+        <div class="sbgrid">
+          <div class="panel sbschema">
+            <div class="panel-head"><button class="pfold" type="button" aria-expanded="true" aria-label="Collapse this card">▾</button><b>Schema</b>
+              <select class="dspick nspick"
+                      aria-label="Which schema this workspace works in"></select>
+              <span class="szoom" data-zoom="schema">
+                <button type="button" data-z="-1" aria-label="Zoom out, schema">−</button>
+                <output>100%</output>
+                <button type="button" data-z="1" aria-label="Zoom in, schema">+</button>
+              </span>
+              <button class="pdl scopy" type="button" title="Copy the diagram as an image" aria-label="Copy the schema diagram as an image">
+                <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+                  <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+              </button>
+              <button class="pdl sdl" type="button" title="Download the diagram as a .png" aria-label="Download the schema diagram as a PNG">
+                <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+                  <path d="M8 1.5v8m0 0L4.75 6.25M8 9.5l3.25-3.25M2.5 12.5h11" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button></div>
+            <div class="schema" role="group" aria-label="Schema diagram — updates after every run"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><button class="pfold" type="button" aria-expanded="true" aria-label="Collapse this card">▾</button><b>Editor</b>
+              <input class="edq" type="text" placeholder="The question to be answered..." aria-label="The question this query answers">
+              <span class="szoom" data-zoom="editor">
+                <button type="button" data-z="-1" aria-label="Zoom out, editor">−</button>
+                <output>100%</output>
+                <button type="button" data-z="1" aria-label="Zoom in, editor">+</button>
+              </span>
+              <button class="pdl psplit" type="button" aria-pressed="false"
+                      title="Split the editor into two panes" aria-label="Split editor">
+                <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+                  <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M8 2.75v10.5" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+              </button>
+              <button class="pdl phist" type="button" aria-pressed="false"
+                      title="Show or hide the last five runs" aria-label="Run history">
+                <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+                  <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M8 4.5V8l2.5 1.75" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+              </button></div>
+            <div class="edwrap hist-closed">
+              <div class="edpanes" data-n="1"></div>
+              <aside class="edhist" aria-label="Recent runs">
+                <h3>History</h3>
+                <ol class="edhist-list"></ol>
+              </aside>
+            </div>
+          </div>
+
+          <div class="panel sbres">
+            <div class="panel-head"><button class="pfold" type="button" aria-expanded="true" aria-label="Collapse this card">▾</button><b>Results</b><span class="eyebrow">last run</span>
+              <span class="szoom" data-zoom="results">
+                <button type="button" data-z="-1" aria-label="Zoom out, results">−</button>
+                <output>100%</output>
+                <button type="button" data-z="1" aria-label="Zoom in, results">+</button>
+              </span></div>
+            <p class="sr-only resnote" role="status"></p>
+            <div class="result"></div>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <p class="hint sbcredit">Formula 1 data from
+      <a href="https://github.com/f1db/f1db" rel="noopener">f1db</a>, used under
+      <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.
+      <a href="sandbox-licenses.html">Credits for the other databases</a>.</p>
+
+    </main>
+<script type="module" src="sandbox.js"></script>
+</body>
+</html>

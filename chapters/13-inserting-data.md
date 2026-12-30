@@ -215,3 +215,5 @@ Here are some things to consider when using either form:
 ## Summary
 
 In this lesson, you learned how to insert rows into a database table using INSERT. You learned several ways to use INSERT and why explicit column specification is preferred. You also learned how to use INSERT SELECT to import rows from another table and how to use SELECT INTO to export rows to a new table. In the next lesson, you'll learn how to use joins to retrieve data from more than one table.
+
+<script type="module" src="images/sandbox-button.js"></script>

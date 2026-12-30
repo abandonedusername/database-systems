@@ -247,3 +247,5 @@ Notice that all of the artists retrieved by the query have middle names. None of
 ## Summary
 
 In this lesson, you learned how to use the WHERE clause to filter the data retrieved by a SELECT statement. In particular, you learned how to filter the rows of a query result to match against a single value, filter the rows of a query result to look for non-matched values, filter the rows of a query result to check against a range of values, and filter the rows of a query result to find rows without a value.
+
+<script type="module" src="images/sandbox-button.js"></script>

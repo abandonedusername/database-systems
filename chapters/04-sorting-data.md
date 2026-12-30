@@ -304,3 +304,5 @@ LIMIT  5;
 ## Summary
 
 In this lesson, you learned how to use the `ORDER BY` clause in the SELECT statement to arrange the rows in a query result. Data can be sorted in ascending or descending order, and on multiple columns at once. Finally, you learned how to use the keyword `LIMIT` to display only a specified number of rows in a query result.
+
+<script type="module" src="images/sandbox-button.js"></script>

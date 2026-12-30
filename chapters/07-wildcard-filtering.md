@@ -272,3 +272,5 @@ The pattern in this example uses brackets to specify a set of characters (A or B
 ## Summary
 
 This lesson described how to use wildcard characters in the WHERE clause to create sophisticated filtering conditions. When using wildcards with LIKE, you will use a combination of the wildcard characters "%" and "_". PostgreSQL's LIKE does not support bracket expressions the way some other DBMSs do, so matching a set of characters at a position requires the SIMILAR TO operator (or, for full regular expressions, the `~` operator) instead. Wildcard and pattern-matching searches are powerful and you will likely use them often in your query writing.
+
+<script type="module" src="images/sandbox-button.js"></script>

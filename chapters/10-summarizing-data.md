@@ -285,3 +285,5 @@ In this example, the MIN function is used to find the earliest (smallest) birth 
 ## Summary
 
 Aggregate functions allow you to perform summary calculations in a query. This lesson discussed how to use each of the five aggregate functions: SUM, AVG, COUNT, MAX, and MIN. It also described how to use the keyword DISTINCT with an aggregate function and how to combine more than one aggregate calculation in the same query result.
+
+<script type="module" src="images/sandbox-button.js"></script>

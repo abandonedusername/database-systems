@@ -1,0 +1,71 @@
+{
+ "public": [
+  {
+   "id": "chinook",
+   "label": "Chinook",
+   "teaches": "A music store, from invoice down to the individual track.",
+   "tables": 11,
+   "fks": 11,
+   "selfFks": 1,
+   "rows": 15607,
+   "bytes": 1010904,
+   "srcBytes": 415485,
+   "source": "https://github.com/lerocha/chinook-database",
+   "license": "MIT",
+   "note": "75 names lower-cased"
+  },
+  {
+   "id": "pagila",
+   "label": "Pagila",
+   "teaches": "The DVD rental data again, with payments split across partitioned tables.",
+   "tables": 22,
+   "fks": 36,
+   "selfFks": 0,
+   "rows": 62322,
+   "bytes": 5057585,
+   "srcBytes": 3082582,
+   "source": "https://github.com/devrimgunduz/pagila",
+   "license": "PostgreSQL License"
+  },
+  {
+   "id": "netflix",
+   "label": "Netflix catalog",
+   "teaches": "Text and dates in one table: LIKE, EXTRACT, splitting a list of names.",
+   "tables": 1,
+   "fks": 0,
+   "selfFks": 0,
+   "rows": 8807,
+   "bytes": 3915852,
+   "srcBytes": 3295697,
+   "source": "https://github.com/neondatabase/postgres-sample-dbs",
+   "license": "CC0"
+  },
+  {
+   "id": "elements",
+   "label": "Periodic table",
+   "teaches": "118 rows you can check by eye, with numbers worth aggregating.",
+   "tables": 1,
+   "fks": 0,
+   "selfFks": 0,
+   "rows": 118,
+   "bytes": 27547,
+   "srcBytes": 17190,
+   "source": "https://github.com/neondatabase/postgres-sample-dbs",
+   "license": "ISC"
+  },
+  {
+   "id": "happiness",
+   "label": "World happiness",
+   "teaches": "A ranked list — the table to practise window functions on.",
+   "tables": 1,
+   "fks": 0,
+   "selfFks": 0,
+   "rows": 156,
+   "bytes": 16161,
+   "srcBytes": 9623,
+   "source": "https://github.com/neondatabase/postgres-sample-dbs",
+   "license": "CC0",
+   "note": "renamed 2019 to happiness"
+  }
+ ]
+}

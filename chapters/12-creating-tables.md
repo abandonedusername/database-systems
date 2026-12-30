@@ -302,3 +302,5 @@ RENAME TO supplier;
 ## Summary
 
 This lesson described how to write SQL statements to manipulate database tables. Specifically, it described how to add database tables using the `CREATE TABLE` keywords, including how to define table columns, auto-generated primary keys, and table-level constraints. It also described how to remove tables from a database and how to edit existing tables.
+
+<script type="module" src="images/sandbox-button.js"></script>

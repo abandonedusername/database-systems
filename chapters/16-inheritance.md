@@ -432,3 +432,4 @@ d) book_id INTEGER REFERENCES item
 <script type="module" src="images/lab.js"></script>
 <script type="module" src="images/copy.js"></script>
 <script type="module" src="images/chapter-bar.js"></script>
+<script type="module" src="images/sandbox-button.js"></script>

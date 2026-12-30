@@ -299,3 +299,5 @@ The `<>` operator can often be used instead of the keyword NOT to retrieve the s
 ## Summary
 
 This lesson described how to use the WHERE clause of a SELECT statement to combine filtering conditions. It also discussed the order of operations for combined filtering conditions. Finally, it covered the use of the specialized keywords IN and NOT.
+
+<script type="module" src="images/sandbox-button.js"></script>

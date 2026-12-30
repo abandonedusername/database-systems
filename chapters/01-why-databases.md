@@ -398,3 +398,4 @@ You don't skip arithmetic just because you own a calculator. What you can build 
 <script type="module" src="images/sheet.js"></script>
 <script type="module" src="images/copy.js"></script>
 <script type="module" src="images/chapter-bar.js"></script>
+<script type="module" src="images/sandbox-button.js"></script>

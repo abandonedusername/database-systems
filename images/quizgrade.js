@@ -46,7 +46,8 @@ export const FEATURES = {
   'non-where-subquery': 'a subquery outside WHERE',
   'table-alias': 'a table alias',
   'correlated-subquery': 'a correlated subquery in WHERE',
-  'multiple-statements': 'multiple SQL statements'
+  'multiple-statements': 'multiple SQL statements',
+  substr: 'the SUBSTR() function'
 };
 
 // Comments, string literals and quoted names, matched in ONE left-to-right pass the way
@@ -73,6 +74,7 @@ export function sqlFeatures(sql) {
     if ((t[i] === 'from' || t[i] === 'join' || t[i] === 'lateral') && opensQuery(i + 1)) f.add('derived-table');
     if (t[i] === 'join') f.add('join');
     if (t[i] === 'exists') f.add('exists');
+    if ((t[i] === 'substr' || t[i] === 'substring') && t[i + 1] === '(') f.add('substr');
     if (t[i] === 'with') {
       // with [recursive] name [(cols)] as [not] [materialized] (   -- not "with time zone"
       let j = i + 1;
