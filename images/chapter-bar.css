@@ -1,17 +1,61 @@
-/* Level badge and progress bar in the chapter's top bar (images/chapter-bar.js). */
-.chapter-level { display: inline-block; padding: .1rem .7rem; border: 2px solid #1b2a4a; border-radius: 999px; background: #fff; color: #1b2a4a; white-space: nowrap;
-  font: 600 14px/1.5 "Segoe UI", system-ui, sans-serif; }
-.chapter-level.earned { border-color: #157347; background: #157347; color: #fff; }
-.chapter-level.earned::after { content: " \2713"; }
+/* The level badge, progress line and end-of-chapter quiz (images/chapter-bar.js). */
 /* The book fades its top bar on scroll; the level has to stay in view. */
 .entry-header.has-level { opacity: 1; }
-.has-level .chapter-status { flex: none; display: flex; align-items: center; gap: .8rem; margin: 0 .8rem; color: #4b5463; font: 14px/1.3 "Segoe UI", system-ui, sans-serif; }
-.has-level .chapter-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 6px; background: #dce0e7; }
-.has-level .chapter-progress i { display: block; height: 100%; width: 0; background: #157347; transition: width .3s; }
+.has-level .login-button { transform: translateY(-9px); }
+.has-level .login-button:hover { transform: translateY(-10px); }
+.level-badge { position: absolute; right: .75rem; bottom: 5px; min-width: 2.4rem; box-sizing: border-box; padding: 0 .45rem; border-radius: 999px; background: #157347; color: #fff; text-align: center; white-space: nowrap;
+  font: 700 11px/16px "Segoe UI", system-ui, sans-serif; }
+.level-badge.none { background: #e4e7ed; color: #3d4757; }
 html:has(.has-level) { scroll-padding-top: 5.5rem; }
-@media (prefers-reduced-motion: reduce) { .has-level .chapter-progress i { transition: none; } }
-@media (max-width: 600px) {
-  .has-level .chapter-status { flex-direction: column; gap: 1px; margin: 0 .3rem; padding-bottom: 4px; font-size: 12px; }
-  .has-level .chapter-level { padding: 0 .5rem; border-width: 1.5px; font-size: 12px; }
+
+.chapter-line { position: fixed; z-index: 5; right: 14px; top: calc(var(--top-bar, 66px) + 26px); bottom: 90px; width: 180px; font: 14px/1.25 "Segoe UI", system-ui, sans-serif; }
+.chapter-line ol { display: flex; flex-direction: column; height: 100%; max-height: 620px; margin: 0; padding: 0; list-style: none; }
+.chapter-line li { --part: 0; position: relative; flex: 1 1 0; margin: 0; padding: 0; }
+.chapter-line li:last-child { flex: none; }
+/* The bar below each stop fills with that stop's exercises. */
+.chapter-line li:not(:last-child)::before { content: ""; position: absolute; left: 8px; top: 11px; bottom: -11px; width: 6px;
+  background: linear-gradient(#157347, #157347) top / 100% calc(var(--part) * 100%) no-repeat #dce0e7; transition: background-size .4s; }
+.chapter-line a { position: relative; display: flex; align-items: flex-start; gap: 9px; color: #3d4757; text-decoration: none; }
+.chapter-line .dot { flex: none; box-sizing: border-box; width: 22px; height: 22px; border: 3px solid #aeb6c3; border-radius: 50%; background: #fff; color: #fff; font: 700 13px/16px "Segoe UI", system-ui, sans-serif; text-align: center; }
+.chapter-line li[style]:not(.full) .dot { background: conic-gradient(#157347 calc(var(--part) * 360deg), #fff 0); }
+.chapter-line .full .dot { border-color: #157347; background: #157347; }
+.chapter-line .full .dot::before { content: "\2713"; }
+.chapter-line .name { padding-top: 2px; }
+.chapter-line a:hover .name { text-decoration: underline; }
+.chapter-line a[aria-current] .name { color: #1b2a4a; font-weight: 700; }
+.chapter-line a[aria-current] .dot { box-shadow: 0 0 0 3px #c9d8f2; }
+.chapter-line a:focus-visible { outline: 3px solid #f0b429; outline-offset: 3px; border-radius: 4px; }
+/* Too narrow for labels beside the text: the line stays, and a label shows on hover or focus. */
+@media (max-width: 1259px) {
+  .chapter-line { width: 22px; right: 6px; }
+  .chapter-line .name { position: absolute; right: 30px; top: -3px; display: none; padding: 4px 9px; border-radius: 6px; background: #1b2a4a; color: #fff !important; white-space: nowrap; }
+  .chapter-line a:is(:hover, :focus-visible) .name { display: block; text-decoration: none; }
 }
-@media print { .has-level .chapter-progress { display: none; } }
+@media (max-width: 880px), (max-height: 420px), print { .chapter-line { display: none; } }
+
+.post-body a.assessment { display: inline-block; padding: .55rem 1.3rem; border-radius: 8px; background: #157347; color: #fff; font: 600 17px/1.4 "Segoe UI", system-ui, sans-serif; text-decoration: none; }
+.post-body a.assessment:hover { background: #0f5a37; }
+.post-body a.assessment:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
+.post-body a.assessment.earned::after { content: "\00a0\00a0\2713\00a0Passed"; }
+.assessment-note { display: block; margin-top: .5rem; color: #a3261b; }
+
+.level-quiz { box-sizing: border-box; width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 1.2rem clamp(1rem, 4vw, 2.2rem) 2rem; border: 0; border-radius: 12px; overflow: auto; background: #fff; color: #1a1f2b; font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+.level-quiz::backdrop { background: rgba(15, 25, 45, .55); }
+html:has(.level-quiz[open]) { overflow: hidden; }
+.level-quiz h2 { margin: .2rem 0 .4rem; font: 700 1.6rem/1.2 "Segoe UI", system-ui, sans-serif; }
+.level-quiz button { padding: .45rem 1.1rem; border: 2px solid #1b2a4a; border-radius: 8px; background: #fff; color: #1b2a4a; font: 600 15px/1.4 "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.level-quiz .quiz-close { float: right; }
+.level-quiz .quiz-send { background: #157347; border-color: #157347; color: #fff; font-size: 17px; }
+.level-quiz .quiz-review { margin-left: .3rem; padding: .1rem .7rem; }
+.level-quiz :focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
+.level-quiz fieldset { margin: 1.3rem 0; padding: 0 0 0 .9rem; border: 0; border-left: 4px solid #dce0e7; }
+.level-quiz fieldset.good { border-color: #157347; } .level-quiz fieldset.bad { border-color: #b3261e; }
+.level-quiz legend { float: left; width: 100%; margin-bottom: .4rem; padding: 0; font-weight: 600; }
+.level-quiz label { clear: both; display: flex; align-items: baseline; gap: .55rem; padding: .3rem .4rem; border-radius: 6px; cursor: pointer; }
+.level-quiz label:hover { background: #f1f4f9; }
+.level-quiz label input { flex: none; }
+.level-quiz label:has(:checked) { background: #e6eefb; }
+.quiz-note { margin: .4rem .4rem 0; font-size: 16px; }
+.good > .quiz-note { color: #0f5a37; } .bad > .quiz-note { color: #a3261b; }
+.quiz-result { margin: 1.2rem 0 .8rem; font-weight: 600; } .quiz-result.good { color: #0f5a37; font-size: 1.15rem; } .quiz-result.bad { color: #a3261b; }
+@media (prefers-reduced-motion: reduce) { .chapter-line li::before { transition: none; } }

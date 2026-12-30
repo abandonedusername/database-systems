@@ -2,9 +2,6 @@
 _$_import: a-quiz
 ---
 
-<link rel="stylesheet" href="images/chapter-bar.css">
-<div class="chapter-level">Level 16 Proficiency</div>
-
 In a class diagram, a box is a set of things and a line is a relationship between two sets. So far the two sets have been different kinds of things: artists and paintings, customers and orders. Sometimes one set sits entirely *inside* the other. Every student is a person. Every guardian is a person. This chapter shows how to draw that, how to build it in PostgreSQL, and how to handle a close cousin: things that are *part of* other things.
 
 ::: {.learning}
@@ -20,6 +17,8 @@ Learning Objectives
 :::
 
 <link rel="stylesheet" href="images/is302.css">
+
+<div class="touchpoint" data-label="Subclasses"></div>
 
 ## Sets inside sets
 
@@ -64,6 +63,8 @@ d) disjoint, incomplete
 > One allowed overlap makes the whole rake overlapping, and nobody is left out of the four, so it is complete.
 ```
 
+<div class="touchpoint" data-label="Shared facts"></div>
+
 ## Why bother with subclasses?
 
 You could put everyone in one big table, or give each kind of person a separate table. Subclasses beat both for two reasons.
@@ -101,6 +102,8 @@ Interview someone long enough and you can boil the answers down to a paragraph l
 .sketch-answer summary { cursor: pointer; font-weight: 600; }
 .sketch-answer img { display: block; max-width: 100%; height: auto; margin: 1rem auto; }
 </style>
+
+<div class="touchpoint" data-label="Subclass keys"></div>
 
 ## Building it in PostgreSQL
 
@@ -192,6 +195,8 @@ b) Students are not numbered
 > The student and the person are the same entity, so the subclass reuses the number the superclass handed out.
 ```
 
+<div class="touchpoint" data-label="Disjoint rules"></div>
+
 ## What about disjoint?
 
 The university said faculty cannot also be staff. Does the database know that?
@@ -223,7 +228,7 @@ The label on the rake is a note to you, your team, and any AI you ask to build t
 One common way is to record each employee's type and make each subclass accept only its own:
 
 <div class="is302 lesson">
-<div class="tryit" data-expect="violates foreign key constraint">
+<div class="tryit" data-optional data-expect="violates foreign key constraint">
 <h3>Enforce disjoint (optional)</h3>
 <p>The last statement tries the same trick as before.</p>
 <div class="codewrap"><div class="codetools"><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div>
@@ -255,6 +260,8 @@ One common way is to record each employee's type and make each subclass accept o
 <p>Employee 3 is recorded as faculty, so there is no staff employee 3 for the <code>staff</code> table to point to.</p></div></div>
 </div>
 </div>
+
+<div class="touchpoint" data-label="Parts and wholes"></div>
 
 ## Parts and wholes
 
@@ -387,25 +394,6 @@ These are all the relationship types you need for a class diagram:
 
 The last two rows assume that a part belongs to one whole at a time. If a part can belong to several, you need a linking table, as in any many-to-many relationship.
 
-### Final quiz
-
-Answer all of these correctly to earn **Level 16 Proficiency**.
-
-```a-quiz
-1. A database tracks pet owners, pets, and pet clubs. When a club closes, its owners stay in the database. Which list matches these sentences in order: owners feed pets; owners are in pet clubs; cats and dogs are pets?
-a) aggregation, composition, inheritance
-b) association, inheritance, aggregation
-*c) association, aggregation, inheritance
-d) association, composition, inheritance
-> Feeding is an ordinary association. An owner can be a part of a club and outlives it, so that is aggregation. A cat is a pet, so that is inheritance.
-2. A library system has a superclass Item with the subclasses Book and Film. Which is the right key for the book table?
-a) book_id SERIAL PRIMARY KEY
-b) book_id SERIAL PRIMARY KEY, item_id INTEGER REFERENCES item
-*c) book_id INTEGER PRIMARY KEY REFERENCES item
-d) book_id INTEGER REFERENCES item
-> The book is the item, so one column is both the primary key and the foreign key. Without PRIMARY KEY, the same item could be a book twice.
-```
-
 ## Using AI for this
 
 ::: {.tip}
@@ -427,6 +415,12 @@ d) book_id INTEGER REFERENCES item
 - The primary key of a subclass is also its foreign key to the superclass
 - Aggregation means the part can outlive the whole; composition means it cannot
 - `ON DELETE SET NULL` and `ON DELETE CASCADE` carry those choices into the database
+
+## Earn Level 16
+
+Show what you know, and Level 16 is yours. You can take the quiz as many times as you need.
+
+<p><a class="assessment" data-level="16" href="images/quiz-inheritance.json">Take the Level 16 quiz</a></p>
 
 <script>document.body.dataset.slug='inheritance';</script>
 <script type="module" src="images/lab.js"></script>

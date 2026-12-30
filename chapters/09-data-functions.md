@@ -272,4 +272,5 @@ This query demonstrates the use of the ABS function. Admittedly, you would not s
 
 Functions are useful and can be used to perform calculations for each row of a query result and across the rows of a query result. This lesson described how to perform scalar calculations, or calculations on each row of the query results. It discussed how to use functions to manipulate text, dates and times, and numeric values. Unfortunately, not all DBMS implement these calculations the same way. Consult the documentation of your DBMS to learn which functions are supported.
 
+<script type="module" src="images/chapter-bar.js"></script>
 <script type="module" src="images/sandbox-button.js"></script>

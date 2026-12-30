@@ -268,4 +268,5 @@ To fix this, the column that breaks the rule should be moved to a different tabl
 
 This lesson described how to organize a database to reduce or eliminate the likelihood of errors. Three types of errors — insertion anomalies, update anomalies, and deletion anomalies — were presented, along with ways to reduce the likelihood of each. The specific rules for organizing, or normalizing, data were also presented. Specifically, the lesson described the rules for organizing a database up through third normal form: store atomic values, remove partial dependencies, and remove transitive dependencies.
 
+<script type="module" src="images/chapter-bar.js"></script>
 <script type="module" src="images/sandbox-button.js"></script>

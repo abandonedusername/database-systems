@@ -273,4 +273,5 @@ The order of execution follows a more logical ordering that aids in the automate
 
 This lesson described how to use the GROUP BY clause to create categories in a query result. Aggregate functions are then applied to these categories to summarize the values in each. The HAVING clause was also discussed. The HAVING clause is used to create filters on the groups defined in the GROUP BY clause. At this point, all of the clauses of the SELECT statement have been defined. This lesson reviews each, describing their function, when they are included in a SQL statement, and when each is executed by the DBMS.
 
+<script type="module" src="images/chapter-bar.js"></script>
 <script type="module" src="images/sandbox-button.js"></script>

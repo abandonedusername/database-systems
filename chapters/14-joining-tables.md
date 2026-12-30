@@ -234,4 +234,5 @@ Returning the data needed in this query requires the use of three tables, so two
 
 Joins are one of the most important and powerful features in SQL, and using them effectively requires a basic understanding of relational database design. In this lesson, you learned some of the basics of relational database design as an introduction to learning about joins. You also learned how to use INNER JOIN and ON to create an equijoin (also known as an inner join), which is the most commonly used form of join, and how to recognize the older syntax that puts the join condition in the WHERE clause. In a later lesson, you'll learn how to create other types of joins.
 
+<script type="module" src="images/chapter-bar.js"></script>
 <script type="module" src="images/sandbox-button.js"></script>

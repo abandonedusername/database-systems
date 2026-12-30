@@ -193,4 +193,5 @@ DROP INDEX idx_work_artist_museum;
 
 In this lesson, you extended what you already knew about constraints with `CHECK`, used to enforce custom rules a `NOT NULL` or `UNIQUE` constraint can't express, and with composite primary keys, used when no single column can uniquely identify a row on its own. You then learned about indexes: separate structures the DBMS maintains to speed up lookups on columns you frequently filter, join, or sort on, at the cost of extra storage and slower writes, created with `CREATE INDEX` and removed with `DROP INDEX`. Constraints and indexes are both substantial topics in their own right, and this lesson has only introduced them — refer to the PostgreSQL documentation for the fuller picture.
 
+<script type="module" src="images/chapter-bar.js"></script>
 <script type="module" src="images/sandbox-button.js"></script>

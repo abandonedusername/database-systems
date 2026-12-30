@@ -305,4 +305,5 @@ FROM   museum;
 
 This lesson covered simple SQL statements that retrieve data from a database. It described how to retrieve a single column and multiple columns from a table, and how to use the wildcard character to retrieve every column on a table. It also covered how to use `DISTINCT` to retrieve only unique rows, and how to embed comments in a SQL statement.
 
+<script type="module" src="images/chapter-bar.js"></script>
 <script type="module" src="images/sandbox-button.js"></script>

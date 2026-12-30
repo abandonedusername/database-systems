@@ -147,4 +147,5 @@ Notice that each text element is concatenated using the double pipe "||" operato
 
 In this lesson, you learned how to manipulate data in a query using calculated fields. Calculated fields can perform arithmetic or manipulate text. They are helpful, because the data may not be stored in the database in a way that it can be directly used to meet your needs. Using a calculated field alters the data in the query results, but does not affect the underlying data in the database table.
 
+<script type="module" src="images/chapter-bar.js"></script>
 <script type="module" src="images/sandbox-button.js"></script>

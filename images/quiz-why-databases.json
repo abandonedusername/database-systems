@@ -1,0 +1,61 @@
+{
+  "pass": 4,
+  "questions": [
+    {
+      "about": "Messy spreadsheets",
+      "ask": "A clinic books appointments in a shared spreadsheet. The Doctor column holds “Dr. Lee,” “lee,” “Lee, M.,” and two blanks. From now on, every appointment must name a doctor who is on the clinic's list. Which design enforces that?",
+      "options": [
+        "A spreadsheet with a note at the top showing how to enter names",
+        "A database table where the doctor is required text",
+        "A database table where the doctor is required and must match a row in the doctor table"
+      ],
+      "answer": 2,
+      "why": "Requiring a value stops the blanks, and the link to the doctor table stops the misspellings. Required text alone would still accept “lee.”"
+    },
+    {
+      "about": "Primary keys",
+      "ask": "A gym has two members named Sam Ortiz who live at the same address. What should the member table have so the gym can always tell them apart?",
+      "options": [
+        "A UNIQUE rule on the name column",
+        "A NOT NULL rule on the name column",
+        "A member_id column as the primary key"
+      ],
+      "answer": 2,
+      "why": "The key is different for every row even when the rest matches. UNIQUE on the name would stop the second Sam from joining at all."
+    },
+    {
+      "about": "Constraints",
+      "ask": "Everyone who signs up for an event must give an email address, and no two people may use the same one. Which column does both jobs?",
+      "options": [
+        "email VARCHAR(100) NOT NULL",
+        "email VARCHAR(100) UNIQUE",
+        "email VARCHAR(100) NOT NULL UNIQUE",
+        "email VARCHAR(100)"
+      ],
+      "answer": 2,
+      "why": "NOT NULL refuses a missing email, and UNIQUE refuses a repeated one. Each rule does only its own job."
+    },
+    {
+      "about": "Foreign keys",
+      "ask": "The artist table has artists 1, 2, and 3. In the art table, artist_id is a foreign key to artist. Artist 2 already has a painting there. Which new painting is refused?",
+      "options": [
+        "Painting 11, by artist 2",
+        "Painting 12, by artist 7",
+        "Painting 13, by artist 3"
+      ],
+      "answer": 1,
+      "why": "There is no artist 7 to point to. Artist 2 can have as many paintings as you like."
+    },
+    {
+      "about": "Constraints",
+      "ask": "A painting's value is $5,000, but someone types 50000. The column is insurance_value INTEGER NOT NULL. What happens?",
+      "options": [
+        "The database stores 50000",
+        "The database refuses it because the value is wrong",
+        "The database refuses it because of the data type"
+      ],
+      "answer": 0,
+      "why": "50000 is a whole number and it isn't missing, so it breaks no rule. A database only enforces the rules you wrote."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "pass": 5,
+  "questions": [
+    {
+      "about": "Subclasses",
+      "ask": "A music school's Person class has two subclasses, Teacher and Student. Some teachers also take lessons as students. The school also keeps records on parents, who are neither. How should the rake be labeled?",
+      "options": [
+        "disjoint, complete",
+        "disjoint, incomplete",
+        "overlapping, complete",
+        "overlapping, incomplete"
+      ],
+      "answer": 3,
+      "why": "A teacher can also be a student, so the subclasses overlap. Parents are in neither one, so they do not cover everybody."
+    },
+    {
+      "about": "Shared facts",
+      "ask": "At a university, Student and Employee are subclasses of Person. Faculty and Staff are subclasses of Employee. Every employee, and nobody else, gets a parking permit number. Where should it be stored?",
+      "options": [
+        "In Person",
+        "In Employee",
+        "In both Faculty and Staff"
+      ],
+      "answer": 1,
+      "why": "Put a fact in the class that everyone who has it belongs to. In Person it would be blank for most students, and in Faculty and Staff it would be stored in two places."
+    },
+    {
+      "about": "Subclass keys",
+      "ask": "A library system has a superclass Item with the subclasses Book and Film. Which is the right key for the book table?",
+      "options": [
+        "book_id SERIAL PRIMARY KEY",
+        "book_id SERIAL PRIMARY KEY, item_id INTEGER REFERENCES item (item_id)",
+        "book_id INTEGER PRIMARY KEY REFERENCES item (item_id)",
+        "book_id INTEGER REFERENCES item (item_id)"
+      ],
+      "answer": 2,
+      "why": "The book is the item, so one column is both the primary key and the foreign key. Without PRIMARY KEY, the same item could be a book twice."
+    },
+    {
+      "about": "Disjoint rules",
+      "ask": "A diagram labels Faculty and Staff as disjoint. In the database, each of those tables has only a primary key that references employee. Employee 3 exists and is in neither table yet. What happens if someone adds employee 3 to both?",
+      "options": [
+        "The second insert is refused because the subclasses are disjoint",
+        "Both inserts are accepted",
+        "The second insert is refused because the other table already uses 3 as a primary key"
+      ],
+      "answer": 1,
+      "why": "The label on a diagram is only a note until someone turns it into a constraint. Each table checks its own primary key, not the other table's."
+    },
+    {
+      "about": "Parts and wholes",
+      "ask": "Owners feed pets. Owners can be part of a pet club, and they stay in the database if the club closes. Cats and dogs are pets. Which relationships are these, in order?",
+      "options": [
+        "aggregation, composition, inheritance",
+        "association, inheritance, aggregation",
+        "association, aggregation, inheritance",
+        "association, composition, inheritance"
+      ],
+      "answer": 2,
+      "why": "Feeding is an ordinary association. An owner can be a part of a club and outlives it, so that is aggregation. A cat is a pet, so that is inheritance."
+    },
+    {
+      "about": "Parts and wholes",
+      "ask": "A store deletes a canceled order. It has no use for the order's lines after that, and wants them removed automatically. Which column belongs in the order_line table?",
+      "options": [
+        "order_id INTEGER REFERENCES orders (order_id) ON DELETE SET NULL",
+        "order_id INTEGER NOT NULL REFERENCES orders (order_id)",
+        "order_id INTEGER NOT NULL REFERENCES orders (order_id) ON DELETE CASCADE"
+      ],
+      "answer": 2,
+      "why": "An order line cannot outlive its order, so this is composition. Without ON DELETE CASCADE, PostgreSQL would refuse to delete an order that still has lines."
+    }
+  ]
+}

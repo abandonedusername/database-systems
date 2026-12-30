@@ -166,4 +166,5 @@ As with any language, the best way to learn SQL is to try it for yourself. To he
 
 This lesson described the basics of databases. It covered the building blocks of database tables. It also defined Structured Query Language and why it is used.
 
+<script type="module" src="images/chapter-bar.js"></script>
 <script type="module" src="images/sandbox-button.js"></script>
