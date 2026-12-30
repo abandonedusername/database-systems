@@ -12,6 +12,61 @@
           "id": "why-databases",
           "title": "Why Databases?",
           "filename": "1.html"
+        },
+        {
+          "id": "understanding-sql",
+          "title": "Understanding SQL",
+          "filename": "2.html"
+        },
+        {
+          "id": "retrieving-data",
+          "title": "Retrieving Data",
+          "filename": "3.html"
+        },
+        {
+          "id": "sorting-data",
+          "title": "Sorting Retrieved Data",
+          "filename": "4.html"
+        },
+        {
+          "id": "filtering-data",
+          "title": "Filtering Data",
+          "filename": "5.html"
+        },
+        {
+          "id": "advanced-filtering",
+          "title": "Advanced Data Filtering",
+          "filename": "6.html"
+        },
+        {
+          "id": "wildcard-filtering",
+          "title": "Using Wildcard Filtering",
+          "filename": "7.html"
+        },
+        {
+          "id": "calculated-fields",
+          "title": "Creating Calculated Fields",
+          "filename": "8.html"
+        },
+        {
+          "id": "data-functions",
+          "title": "Using Data Manipulation Functions",
+          "filename": "9.html"
+        },
+        {
+          "id": "summarizing-data",
+          "title": "Summarizing Data",
+          "filename": "10.html"
+        },
+        {
+          "id": "grouping-data",
+          "title": "Grouping Data",
+          "filename": "11.html"
+        },
+        {
+          "id": "views",
+          "title": "Using Views",
+          "filename": "12.html"
         }
       ]
     }
