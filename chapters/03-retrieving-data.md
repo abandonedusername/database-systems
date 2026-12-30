@@ -130,10 +130,6 @@ SELECT name
 FROM   museum;
 ```
 
-::: {.note}
-> This is one of the book's interactive query boxes (tied to the `artist`/`work`/`museum` schema diagram, with a "Play" button and results panel) — shown here as a plain code block until that component is built on this platform.
-:::
-
 ::: {.tip}
 > **Terminating Statements.** You can execute more than one SQL statement at a time; multiple statements need to be separated by semicolons. PostgreSQL does not require a semicolon at the end of a single statement executed alone, but there's no harm in adding one, and it's a good habit for when you start running several statements together.
 :::

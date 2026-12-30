@@ -79,10 +79,6 @@ FROM     museum
 ORDER BY name ASC;
 ```
 
-::: {.note}
-> This is one of the book's interactive query boxes (tied to the `artist`/`work`/`museum` schema diagram, with a "Play" button and results panel) — shown here as a plain code block until that component is built on this platform.
-:::
-
 ::: {.caution}
 > **Where to Place the ORDER BY Clause.** When you use an `ORDER BY` clause in a SELECT statement, it must always come last. Placing `ORDER BY` before any of the other clauses (`SELECT`, `FROM`, `WHERE`, `GROUP BY`, or `HAVING`) will result in an error.
 :::

@@ -46,10 +46,6 @@ WHERE    birth = 1861
 ORDER BY full_name;
 ```
 
-::: {.note}
-> This is one of the book's interactive query boxes (tied to the `artist`/`work`/`museum` schema diagram, with a "Play" button and results panel) — shown here as a plain code block until that component is built on this platform.
-:::
-
 The query returns an alphabetized list of the artists and their nationality. There are nine artists retrieved by this query, even though there are 421 artists on the artist table. The nine artists retrieved all meet the condition set by the WHERE clause that the artist was born in 1861.
 
 ::: {.note}

@@ -65,18 +65,18 @@ The most commonly used wildcard character is the % sign. The % sign substitutes 
 > **The % Wildcard.** The % character substitutes for *any* character or set of characters including no characters at all. This means that the pattern `%classic%` in the last example would include those styles with the word classic as the first or last word of the style.
 :::
 
-It is helpful to examine a few more examples. Suppose you wish to list the artists whose style starts with the word "art". You can use a chat with an AI assistant to create the SELECT statement that will do this:
+It is helpful to examine a few more examples. Suppose you wish to list the artists whose style starts with the word "Art". You can use a chat with an AI assistant to create the SELECT statement that will do this:
 
-::: {.ai-conversation prompt="Write an SQL statement to list the artists and their style whose style starts with the word \"art\"."}
-> Certainly! Here's the SQL statement to list the artists and their style whose style starts with the word "art":
+::: {.ai-conversation prompt="Write an SQL statement to list the artists and their style whose style starts with the word \"Art\"."}
+> Certainly! Here's the SQL statement to list the artists and their style whose style starts with the word "Art":
 >
 > ```sql
 > SELECT full_name, style
 > FROM artist
-> WHERE style like 'art%';
+> WHERE style like 'Art%';
 > ```
 >
-> This query selects the full_name and style columns from the artist table. The WHERE clause uses the LIKE operator to search for the word "art" at the beginning of the style column. The % symbol is a wildcard that represents any number of characters after the word "art". This query will return the names of artists and their corresponding styles where the style starts with the word "art".
+> This query selects the full_name and style columns from the artist table. The WHERE clause uses the LIKE operator to search for the word "Art" at the beginning of the style column. The % symbol is a wildcard that represents any number of characters after the word "Art". This query will return the names of artists and their corresponding styles where the style starts with the word "Art".
 :::
 
 **Try the SQL statement.**
@@ -84,23 +84,23 @@ It is helpful to examine a few more examples. Suppose you wish to list the artis
 ```sql {.websql}
 SELECT full_name, style
 FROM artist
-WHERE style LIKE 'art%';
+WHERE style LIKE 'Art%';
 ```
 
-In this example, the pattern for the text to be selected is "art%". This means that the word "art" must be first in the style, but it can be followed by any character or set of characters. In this case, the style "Art Nouveau" is returned, because it starts with the word "art". Any style that starts with the word "art" would be selected.
+In this example, the pattern for the text to be selected is "Art%". This means that the word "Art" must be first in the style, but it can be followed by any character or set of characters. In this case, the style "Art Nouveau" is returned, because it starts with the word "Art". Any style that starts with the word "Art" would be selected.
 
-Consider another example. Assume you wish to list the artists whose style ends with the word "art". You can use a chat with an AI assistant to create the SELECT statement that will do this:
+Consider another example. Assume you wish to list the artists whose style ends with the word "Art". You can use a chat with an AI assistant to create the SELECT statement that will do this:
 
-::: {.ai-conversation prompt="Write an SQL statement to list the artists and their style whose style ends with the word \"art\"."}
-> Sure! Here's the SQL statement to list the artists and their style whose style ends with the word "art":
+::: {.ai-conversation prompt="Write an SQL statement to list the artists and their style whose style ends with the word \"Art\"."}
+> Sure! Here's the SQL statement to list the artists and their style whose style ends with the word "Art":
 >
 > ```sql
 > SELECT full_name, style
 > FROM artist
-> WHERE style like '%art';
+> WHERE RTRIM(style) like '%Art';
 > ```
 >
-> This query selects the full_name and style columns from the artist table. The WHERE clause uses the LIKE operator to search for the word "art" at the end of the style column. The % symbol is a wildcard that represents any number of characters before the word "art". This query will return the names of artists and their corresponding styles where the style ends with the word "art".
+> This query selects the full_name and style columns from the artist table. The WHERE clause uses the LIKE operator to search for the word "Art" at the end of the style column. The RTRIM() function removes any spaces stored after the style. The % symbol is a wildcard that represents any number of characters before the word "Art". This query will return the names of artists and their corresponding styles where the style ends with the word "Art".
 :::
 
 **Try the SQL statement.**
@@ -108,23 +108,25 @@ Consider another example. Assume you wish to list the artists whose style ends w
 ```sql {.websql}
 SELECT full_name, style
 FROM artist
-WHERE style LIKE '%art';
+WHERE RTRIM(style) LIKE '%Art';
 ```
 
-In this case, the pattern is "%art". This will return all artists whose style has the word "art" at the end with any character or set of characters before the word art. This includes the styles of Landscape Art and Modern Art.
+In this case, the pattern is "%Art". This will return all artists whose style has the word "Art" at the end with any character or set of characters before the word art. This includes the styles of Landscape Art and Modern Art.
 
-In this next example assume you wish to list the artists whose style contains the word "art". You can use a chat with an AI assistant to create the SELECT statement that will do this:
+The style column always stores the same number of characters, so a short style is stored with extra spaces after it. RTRIM() removes those trailing spaces. Without it, every value in the column would end with a space instead of "Art", and the query would return nothing. You will see more of RTRIM() in the lesson on functions.
 
-::: {.ai-conversation prompt="Write an SQL statement to list the artists and their style whose style contains the word \"art\"."}
-> Certainly! Here's the SQL statement to list the artists and their style whose style contains the word "art":
+In this next example assume you wish to list the artists whose style contains the word "Art". You can use a chat with an AI assistant to create the SELECT statement that will do this:
+
+::: {.ai-conversation prompt="Write an SQL statement to list the artists and their style whose style contains the word \"Art\"."}
+> Certainly! Here's the SQL statement to list the artists and their style whose style contains the word "Art":
 >
 > ```sql
 > SELECT full_name, style
 > FROM artist
-> WHERE style like '%art%';
+> WHERE style like '%Art%';
 > ```
 >
-> This query selects the full_name and style columns from the artist table. The WHERE clause uses the LIKE operator with % wildcard on both sides of the word "art". This allows the query to search for the word "art" anywhere within the style column. The query will return the names of artists and their corresponding styles where the style contains the word "art" in any position.
+> This query selects the full_name and style columns from the artist table. The WHERE clause uses the LIKE operator with % wildcard on both sides of the word "Art". This allows the query to search for the word "Art" anywhere within the style column. The query will return the names of artists and their corresponding styles where the style contains the word "Art" in any position.
 :::
 
 **Try the SQL statement.**
@@ -132,23 +134,23 @@ In this next example assume you wish to list the artists whose style contains th
 ```sql {.websql}
 SELECT full_name, style
 FROM artist
-WHERE style LIKE '%art%';
+WHERE style LIKE '%Art%';
 ```
 
-This example uses a pattern you used before with the word classic. In this case, the pattern "%art%" will return artists whose style has the word art anywhere in the style.
+This example uses a pattern you used before with the word classic. In this case, the pattern "%Art%" will return artists whose style has the word Art anywhere in the style.
 
-Consider one final example. Assume you wish to list the artists whose style starts with the letter "a" and ends with the letter "t". You can use a chat with an AI assistant to create the SELECT statement that will do this:
+Consider one final example. Assume you wish to list the artists whose style starts with the letter "A" and ends with the letter "t". You can use a chat with an AI assistant to create the SELECT statement that will do this:
 
-::: {.ai-conversation prompt="Write an SQL statement to list the artists and their style whose style starts with \"a\" and ends with \"t\"."}
-> Sure! Here's the SQL statement to list the artists and their style whose style starts with 'a' and ends with 't':
+::: {.ai-conversation prompt="Write an SQL statement to list the artists and their style whose style starts with \"A\" and ends with \"t\"."}
+> Sure! Here's the SQL statement to list the artists and their style whose style starts with 'A' and ends with 't':
 >
 > ```sql
 > SELECT full_name, style
 > FROM artist
-> WHERE style like 'a%t';
+> WHERE RTRIM(style) like 'A%t';
 > ```
 >
-> This query selects the full_name and style columns from the artist table. The WHERE clause uses the LIKE operator with 'a' followed by % wildcard at the beginning, and 't' at the end. This allows the query to search for styles that start with 'a' and end with 't'. The query will return the names of artists and their corresponding styles that meet this condition.
+> This query selects the full_name and style columns from the artist table. The WHERE clause uses the LIKE operator with 'A' followed by % wildcard at the beginning, and 't' at the end. This allows the query to search for styles that start with 'A' and end with 't'. The query will return the names of artists and their corresponding styles that meet this condition.
 :::
 
 **Try the SQL statement.**
@@ -156,16 +158,16 @@ Consider one final example. Assume you wish to list the artists whose style star
 ```sql {.websql}
 SELECT full_name, style
 FROM artist
-WHERE style LIKE 'a%t';
+WHERE RTRIM(style) LIKE 'A%t';
 ```
 
-In this case, the pattern "a%t" retrieves the artists whose style starts with the letter "a" and ends with the letter "t". This includes American West and America West.
+In this case, the pattern "A%t" retrieves the artists whose style starts with the letter "A" and ends with the letter "t". This includes American West and America West.
 
 ::: {.caution}
 > **Wildcards and Unusual Situations.** There are some interesting unusual cases to be aware of when using wildcard criteria.
 >
-> - Not all DBMS behave the same when it comes to case sensitivity. A DBMS may match 'art%' with Art Nouveau. Another may require the pattern 'Art%' to match Art Nouveau.
-> - Some DBMS will pad the end of the values in a column with trailing spaces. For example, a column may be set to limit the values in the column to 25 characters. If this is the case the entry Modern Art (10 characters) would have 15 spaces at the end to fill the 25 characters allocated to entries in the column. As a consequence, the pattern '%art' would not return Modern Art. Most modern DBMS do not pad the end of values with trailing spaces.
+> - Not all DBMS behave the same when it comes to case sensitivity. In PostgreSQL, LIKE is case sensitive: the pattern 'Art%' matches Art Nouveau, but 'art%' does not. To ignore case in PostgreSQL, use ILIKE instead of LIKE. Some other DBMS ignore case by default.
+> - A column can be defined to always store a fixed number of characters. If a column stores 25 characters, the entry Modern Art (10 characters) has 15 spaces at the end to fill it. As a consequence, the pattern '%Art' would not match Modern Art unless you remove the spaces with RTRIM(). Most columns are not defined this way, but style and last_name in this database are.
 > - Finally, the NULL value does not behave as you might expect. Wildcard searches do not return rows with NULL values. Specifically the clause `WHERE style LIKE '%'` will not return artists with a null value for their style (note that it will return artists with any non-NULL style).
 :::
 
@@ -173,18 +175,18 @@ In this case, the pattern "a%t" retrieves the artists whose style starts with th
 
 The % wildcard character is powerful and useful. The underscore (`_`) character is also useful, particularly when using a more prescriptive pattern. The underscore character is used to substitute for any single character. It is used in place of only one character (no more and no fewer).
 
-Suppose you wish to list the artists whose last name is similar to "monet". In particular, you want to retrieve those artists whose last name starts with the letters "mo", has any third character, and ends with the letters "et". You can use a chat with an AI assistant to create the SELECT statement that will do this:
+Suppose you wish to list the artists whose last name is similar to "monet". In particular, you want to retrieve those artists whose last name starts with the letters "Mo", has any third character, and ends with the letters "et". You can use a chat with an AI assistant to create the SELECT statement that will do this:
 
-::: {.ai-conversation prompt="Write an SQL statement to list the artists whose last name starts with the letters 'mo', has any third character, and ends with the letters 'et'."}
-> To list the artists whose last name starts with the letters 'mo', has any third character, and ends with the letters 'et', you can use the following SQL statement:
+::: {.ai-conversation prompt="Write an SQL statement to list the artists whose last name starts with the letters 'Mo', has any third character, and ends with the letters 'et'."}
+> To list the artists whose last name starts with the letters 'Mo', has any third character, and ends with the letters 'et', you can use the following SQL statement:
 >
 > ```sql
 > SELECT full_name
 > FROM artist
-> WHERE last_name like 'mo_et';
+> WHERE RTRIM(last_name) like 'Mo_et';
 > ```
 >
-> In this query, the SELECT clause selects the full_name column from the artist table. The WHERE clause uses the LIKE operator with 'mo_et' pattern to search for artists whose last name meets the specified conditions. The underscore _ is a wildcard that matches any single character, so 'mo_et' will match any last name that starts with 'mo', has any third character, and ends with 'et'. The query will return the names of artists whose last names satisfy this pattern.
+> In this query, the SELECT clause selects the full_name column from the artist table. The WHERE clause uses the LIKE operator with 'Mo_et' pattern to search for artists whose last name meets the specified conditions. The RTRIM() function removes any spaces stored after the name. The underscore _ is a wildcard that matches any single character, so 'Mo_et' will match any last name that starts with 'Mo', has any third character, and ends with 'et'. The query will return the names of artists whose last names satisfy this pattern.
 :::
 
 **Try the SQL statement.**
@@ -192,10 +194,12 @@ Suppose you wish to list the artists whose last name is similar to "monet". In p
 ```sql {.websql}
 SELECT full_name
 FROM artist
-WHERE last_name LIKE 'mo_et';
+WHERE RTRIM(last_name) LIKE 'Mo_et';
 ```
 
-Notice that the query returns two artists, Claude Monet and Henry Moret. The last name of each artist follows the same pattern. They both start with the letters 'mo', have any third character, and end with the letters 'et'.
+Notice that the query returns two artists, Claude Monet and Henry Moret. The last name of each artist follows the same pattern. They both start with the letters 'Mo', have any third character, and end with the letters 'et'.
+
+Like style, the last_name column is stored with extra spaces after short values, so RTRIM() is needed here too. The pattern leaves no room for anything after "et".
 
 You can also mix and match wildcard characters. Suppose you wish to list the artists whose last name has the letter 'n' as the third letter. You can use a chat with an AI assistant to create the SELECT statement that will do this:
 
@@ -231,16 +235,16 @@ Some DBMSs let you use square brackets — `[]` — directly inside a LIKE patte
 
 SIMILAR TO combines pattern matching with SQL regular expression syntax, including bracket expressions. Suppose you want to list the artists whose last name starts with either the letter A or B. You can use a chat with an AI assistant to create the SELECT statement that will do this:
 
-::: {.ai-conversation prompt="Write a SQL statement to list the artists whose last name starts with the letter a or b using PostgreSQL's SIMILAR TO operator."}
+::: {.ai-conversation prompt="Write a SQL statement to list the artists whose last name starts with the letter A or B using PostgreSQL's SIMILAR TO operator."}
 > Sure! Since PostgreSQL's LIKE doesn't support bracket expressions, you can use SIMILAR TO instead, which does. Here's the SQL statement:
 >
 > ```sql
 > SELECT full_name
 > FROM artist
-> WHERE last_name SIMILAR TO '[ab]%';
+> WHERE last_name SIMILAR TO '[AB]%';
 > ```
 >
-> In this query, the SELECT clause selects the full_name column from the artist table. The WHERE clause uses the SIMILAR TO operator with the pattern '[ab]%' to search for artists whose last name starts with either 'a' or 'b'. Just like in LIKE, the % symbol is a wildcard that represents any number of characters after the specified letter, but SIMILAR TO additionally understands the bracket expression [ab] as "either a or b." The query will return the names of artists whose last names start with either 'a' or 'b'.
+> In this query, the SELECT clause selects the full_name column from the artist table. The WHERE clause uses the SIMILAR TO operator with the pattern '[AB]%' to search for artists whose last name starts with either 'A' or 'B'. Just like in LIKE, the % symbol is a wildcard that represents any number of characters after the specified letter, but SIMILAR TO additionally understands the bracket expression [AB] as "either A or B." The query will return the names of artists whose last names start with either 'A' or 'B'.
 :::
 
 **Try the SQL statement.**
@@ -248,10 +252,10 @@ SIMILAR TO combines pattern matching with SQL regular expression syntax, includi
 ```sql {.websql}
 SELECT full_name
 FROM artist
-WHERE last_name SIMILAR TO '[ab]%';
+WHERE last_name SIMILAR TO '[AB]%';
 ```
 
-The pattern in this example uses brackets to specify a set of characters (a or b) for the character in the first position of the last name. Any artist whose last name starts with a or b will be retrieved by the query. Notice that the % wildcard still works the same way inside a SIMILAR TO pattern as it does with LIKE.
+The pattern in this example uses brackets to specify a set of characters (A or B) for the character in the first position of the last name. Any artist whose last name starts with A or B will be retrieved by the query. Notice that the % wildcard still works the same way inside a SIMILAR TO pattern as it does with LIKE.
 
 ::: {.tip}
 > **SIMILAR TO Supports Full SQL Regular Expressions.** Bracket expressions are just one small piece of what SIMILAR TO can do — it supports the full SQL standard regular expression syntax, including alternation with `|` (for example, `'(mo|va)_et'`) and repetition with `*` and `+`. If you find yourself wanting more powerful pattern matching than SIMILAR TO offers, PostgreSQL also supports POSIX regular expressions directly through the `~` operator (for example, `WHERE last_name ~ '^[AB]'`), which is even more flexible still.

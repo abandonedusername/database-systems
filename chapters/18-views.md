@@ -29,17 +29,17 @@ SELECT full_name, nationality
 FROM artist, work, subject
 WHERE artist.artist_id = work.artist_id
 AND subject.work_id = work.work_id
-AND subject.subject = 'Portrait';
+AND subject.subject = 'Portraits';
 ```
 
 That query was used to retrieve the artists who had created a work with a specific subject. Anyone needing this data would have to understand the table structure, as well as how to create the query and join the tables. To retrieve the same data for another subject (or for multiple subjects), you would have to modify the last WHERE clause.
 
 Now imagine that you could wrap that entire query in a virtual table called ArtistsBySubject. You could then simply do the following to retrieve the same data:
 
-```sql {.websql}
+```sql
 SELECT full_name, nationality
 FROM ArtistsBySubject
-WHERE subject = 'Portrait';
+WHERE subject = 'Portraits';
 ```
 
 This is where views come into play. ArtistsBySubject is a view, and as a view, it does not contain any columns or data. Instead, it contains a query — the same query used above to join the tables properly.
@@ -126,12 +126,12 @@ AND subject.work_id = work.work_id;
 
 This statement creates a view named ArtistsBySubject, which joins three tables to return a list of every artist along with the subject of each work they created. If you were to use `SELECT * FROM ArtistsBySubject`, you'd list every artist and every subject recorded.
 
-To retrieve a list of artists who created a work with the subject "Portrait," you can do the following:
+To retrieve a list of artists who created a work with the subject "Portraits," you can do the following:
 
 ```sql {.websql}
 SELECT full_name, nationality
 FROM ArtistsBySubject
-WHERE subject = 'Portrait';
+WHERE subject = 'Portraits';
 ```
 
 This statement retrieves specific data from the view by issuing a WHERE clause. When the DBMS processes the request, it adds the specified WHERE clause to any existing WHERE clauses in the view query so that the data is filtered correctly.
@@ -139,7 +139,7 @@ This statement retrieves specific data from the view by issuing a WHERE clause. 
 As you can see, views can greatly simplify the use of complex SQL statements. Using views, you can write the underlying SQL once and then reuse it as needed.
 
 ::: {.tip}
-> **Creating Reusable Views.** It is a good idea to create views that are not tied to specific data. For example, the view created above returns artists for every subject, not just the subject "Portrait" (for which the view was first demonstrated). Expanding the scope of the view enables it to be reused, making it even more useful. It also eliminates the need for you to create and maintain multiple similar views.
+> **Creating Reusable Views.** It is a good idea to create views that are not tied to specific data. For example, the view created above returns artists for every subject, not just the subject "Portraits" (for which the view was first demonstrated). Expanding the scope of the view enables it to be reused, making it even more useful. It also eliminates the need for you to create and maintain multiple similar views.
 :::
 
 ## Using Views to Reformat Retrieved Data

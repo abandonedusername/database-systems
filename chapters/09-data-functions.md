@@ -147,17 +147,19 @@ In the last example of text functions you will need to use two functions. Suppos
 >
 > ```sql
 > SELECT full_name, SUBSTR(full_name, 1, STRPOS(full_name, ' ') - 1) AS artist_first_name
-> FROM artist;
+> FROM artist
+> WHERE STRPOS(full_name, ' ') > 0;
 > ```
 >
-> In this query, the STRPOS() function is used to find the position of the first space character in the full_name column. The SUBSTR() function is then used to extract the substring from the beginning of the full_name column up to the position of the first space character (effectively extracting the first name). The result is aliased as artist_first_name. The query will return the full_name of artists along with their extracted first name under the column name artist_first_name, using the specified combination of functions.
+> In this query, the STRPOS() function is used to find the position of the first space character in the full_name column. The SUBSTR() function is then used to extract the substring from the beginning of the full_name column up to the position of the first space character (effectively extracting the first name). The result is aliased as artist_first_name. The WHERE clause skips names that have no space in them. The query will return the full_name of artists along with their extracted first name under the column name artist_first_name, using the specified combination of functions.
 :::
 
 **Try the SQL statement.**
 
 ```sql {.websql}
 SELECT full_name, SUBSTR(full_name, 1, STRPOS(full_name, ' ') - 1) AS artist_first_name
-FROM artist;
+FROM artist
+WHERE STRPOS(full_name, ' ') > 0;
 ```
 
 This is a significantly more complicated example. It demonstrates a couple of important elements of using functions. First, it demonstrates that a function result can be used as an argument for a different function. This is called "nesting" a function. Second, it also demonstrates that the result of a function may need to be adjusted to achieve the goal of the query.
@@ -165,6 +167,8 @@ This is a significantly more complicated example. It demonstrates a couple of im
 The SUBSTR function is used to extract the first name of the artists from the full_name column. Recall that the SUBSTR function requires three arguments: the text to parse, the position of the first character to extract, and the number of characters to extract. In this example, the first name begins in the first character of the full_name column. Therefore, the first argument for the SUBSTR function is full_name and the second argument (where to start extracting the text) is 1, or the first position in the full_name column.
 
 The number of characters to extract will be different for each artist, since the first name of each artist is different. The first name ends one character before the position of the first space (' ') in the full_name column for each artist. The STRPOS function is used to find the location of the space character (' '). The first argument of the STRPOS function is the text to search — in this case full_name. The second argument is the character to find, which is the space (' '). The result of the STRPOS function for each artist will be the location of the space character. This position must be adjusted by subtracting 1 character to reach the last character of the artists' first names. This is the third argument to the SUBSTR function (`STRPOS(full_name, ' ') - 1`).
+
+A few artists, such as Titian and Canaletto, are known by a single name. With no space to find, STRPOS returns 0 for them, and SUBSTR would be asked for -1 characters, which is an error. The WHERE clause leaves those artists out.
 
 ## Date and Time Manipulation Functions
 
