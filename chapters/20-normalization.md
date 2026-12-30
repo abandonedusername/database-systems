@@ -7,12 +7,12 @@ Learning Objectives
 
 ::: {.objectives}
 1. Describe the insertion, update, and deletion anomalies.
-2. Explain basic normalization including first, second, and third normal forms.
+2. Explain basic normalization including first, second, and third normal forms, and identify partial and transitive dependencies.
 3. Describe how normalizing a database reduces the likelihood of insertion, update, and deletion anomalies.
 :::
 :::
 
-The lesson on designing database tables discussed the process of designing database tables. This lesson extends that conversation to describe the process of normalization. Normalization means designing database tables in such a way as to reduce or eliminate errors in the data stored in the tables. First, the lesson describes three common types of errors. It then discusses normalization and how normalization can reduce errors in data.
+The lesson on creating and manipulating tables described how to define database tables and their keys. This lesson extends that conversation to describe the process of normalization. Normalization means designing database tables in such a way as to reduce or eliminate errors in the data stored in the tables. First, the lesson describes three common types of errors. It then discusses normalization and how normalization can reduce errors in data.
 
 ::: {.term}
 > **Normalization** — Organizing database tables using standard rules to reduce or eliminate errors in the data stored in the database.
@@ -20,18 +20,18 @@ The lesson on designing database tables discussed the process of designing datab
 
 ## Insertion, Update, and Deletion Anomalies
 
-You learned in the lesson on designing database tables that data is stored in separate tables according to the theme of the data being stored. In the museum database used throughout this book, data about artists, works of art, and museums are all stored on separate tables (artist, work, and museum). This is actually the first step in organizing data to reduce errors.
+You learned in the lesson on joining tables that data is stored in separate tables according to the theme of the data being stored. In the museum database used throughout this book, data about artists, works of art, and museums are all stored on separate tables (artist, work, and museum). This is actually the first step in organizing data to reduce errors.
 
-Suppose that all of the data known about artists, works of art, and museums were stored in a single table instead. The table below shows what this table might look like with a sample of the museum data currently stored in the database:
+Suppose that all of the data known about artists, works of art, and museums were stored in a single table instead. The table below shows what this table might look like with a small sample of museum data (some of these rows are made up for this example):
 
 :::{.table}
 | artist_id | full_name | nationality | style | birth | death | work_name | museum_name | city |
 |---|---|---|---|---|---|---|---|---|
 | 500 | Pierre-Auguste Renoir | French | Impressionist | 1841 | 1919 | Dance at Le Moulin de la Galette | Musée d'Orsay | Paris |
 | 500 | Pierre-Auguste Renoir | French | Impressionist | 1841 | 1919 | Luncheon of the Boating Party | The Phillips Collection | Washington |
-| 502 | Claude Monet | French | Impressionist | 1840 | 1926 | Water Lilies | The Museum of Modern Art | New York |
-| 502 | Claude Monet | French | Impressionist | 1840 | 1926 | Impression, Sunrise | Musée Marmottan Monet | Paris |
-| 503 | Mary Cassatt | American | Impressionist | 1844 | 1926 | The Child's Bath | The Art Institute of Chicago | Chicago |
+| 550 | Claude Monet | French | Impressionist | 1840 | 1926 | Water Lilies | The Museum of Modern Art | New York |
+| 550 | Claude Monet | French | Impressionist | 1840 | 1926 | Impression, Sunrise | Musée Marmottan Monet | Paris |
+| 513 | Mary Cassatt | American | Impressionist | 1844 | 1926 | The Child's Bath | The Art Institute of Chicago | Chicago |
 | 504 | Henri Matisse | French | Fauvist | 1869 | 1954 | The Dance | The Museum of Modern Art | New York |
 | 506 | Jackson Pollock | American | Abstract Expressionist | 1912 | 1956 | Number 1 | The Museum of Modern Art | New York |
 :::
@@ -62,7 +62,7 @@ In either case, storing all data in a single table increases the likelihood of t
 :::{.table}
 | artist_id | full_name | nationality | style | birth | death | work_name | museum_name | city |
 |---|---|---|---|---|---|---|---|---|
-| 507 | Leonardo Da Vinci | Italian | High Renaissance | 1452 | 1519 | NULL | NULL | NULL |
+| 1010 | Leonardo Da Vinci | Italian | High Renaissance | 1452 | 1519 | NULL | NULL | NULL |
 :::
 
 If the table allows these `NULL` values, there will be a lot of missing values on the table. If, on the other hand, important columns (such as work_name or museum_name) are defined as `NOT NULL`, the `INSERT` will fail and you won't be able to add Da Vinci to the database at all. Neither outcome is desirable.
@@ -81,7 +81,7 @@ Update anomalies occur when errors in data result from changing the existing val
 
 Recall that The Museum of Modern Art appears in three of the seven rows in the sample data above. Suppose you would like to update the name of The Museum of Modern Art to the shorter and more commonly used name "MoMA". If all of this data were stored in a single table, this would require an `UPDATE` statement like the following:
 
-```sql {.websql .data-art}
+```sql
 UPDATE single_wide_table
 SET museum_name = 'MoMA'
 WHERE museum_name = 'The Museum of Modern Art';
@@ -99,7 +99,7 @@ The last error discussed in this lesson is a deletion anomaly. A deletion anomal
 
 As with the other anomalies discussed in this lesson, deletion anomalies are much more likely to occur if the database is not organized correctly. If all of the data is stored on a single table, deletion anomalies are very likely to occur. Assume you want to remove the work named "The Child's Bath":
 
-```sql {.websql}
+```sql
 DELETE FROM single_wide_table
 WHERE work_name = 'The Child''s Bath';
 ```
@@ -108,15 +108,15 @@ Notice that this particular work of art is the only work exhibited at The Art In
 
 ### Organizing Data to Reduce Anomalies
 
-Insertion, update, and deletion anomalies can be reduced or even eliminated if the data is properly organized. The first step of this process is to store data in separate tables according to theme. In this case, you store the data about artists, works of art, and museums on separate tables — exactly what the artist, work, and museum tables already do. These tables are connected using primary and foreign keys, as described in the lesson on table relationships and cardinality.
+Insertion, update, and deletion anomalies can be reduced or even eliminated if the data is properly organized. The first step of this process is to store data in separate tables according to theme. In this case, you store the data about artists, works of art, and museums on separate tables — exactly what the artist, work, and museum tables already do. These tables are connected using primary and foreign keys, as described in the lesson on understanding SQL.
 
 With the data organized this way, the three example tasks work out very differently.
 
 **Add the artist Leonardo Da Vinci to the database.** When the data was stored on a single table, inserting Da Vinci without work or museum data resulted in a number of `NULL` values. With the data split across tables, adding Da Vinci to the artist table creates no `NULL` values on the other two tables at all:
 
-```sql {.websql}
+```sql {.websql .data-art}
 INSERT INTO artist (artist_id, full_name, nationality, style, birth, death)
-VALUES (507, 'Leonardo Da Vinci', 'Italian', 'High Renaissance', 1452, 1519);
+VALUES (1010, 'Leonardo Da Vinci', 'Italian', 'High Renaissance', 1452, 1519);
 ```
 
 If one of Da Vinci's works is later added to the database, it is added to the work table and linked to him by storing his artist_id as a foreign key — no other row needs to be touched.
@@ -126,14 +126,17 @@ If one of Da Vinci's works is later added to the database, it is added to the wo
 ```sql {.websql}
 UPDATE museum
 SET name = 'MoMA'
-WHERE museum_id = 512;
+WHERE museum_id = 30;
 ```
 
-**Delete the artwork named "The Child's Bath."** With the data organized on a single table, deleting this work of art resulted in the loss of all of the data about Mary Cassatt and The Art Institute of Chicago at the same time. With the data organized into separate tables, deleting "The Child's Bath" from the work table leaves the artist and museum rows untouched:
+**Delete the artwork named "The Child's Bath."** With the data organized on a single table, deleting this work of art resulted in the loss of all of the data about Mary Cassatt and The Art Institute of Chicago at the same time. With the data organized into separate tables, deleting "The Child's Bath" from the work table leaves the artist and museum rows untouched. (The database also stores a link to an image of each work in a table named work_image. That row refers to the work through a foreign key, so it has to be deleted first.)
 
 ```sql {.websql}
+DELETE FROM work_image
+WHERE work_id = 18312;
+
 DELETE FROM work
-WHERE work_id = 210;
+WHERE work_id = 18312;
 ```
 
 Mary Cassatt's row in the artist table and The Art Institute of Chicago's row in the museum table are unaffected, since neither of them is stored in the work table at all.
@@ -182,7 +185,7 @@ If the data cannot be fit into an atomic value, it must be stored in a separate 
 
 ### Second Normal Form
 
-To define what it means to be in second normal form, you must first understand the concept of functional dependency. Functional dependency involves how the columns in a database table are related to each other. A column is said to be functionally dependent on another column if the values of the first column determine the values of the second.
+To define what it means to be in second normal form, you must first understand the concept of functional dependency. Functional dependency involves how the columns in a database table are related to each other. A column is said to be functionally dependent on another column if the values of the second column determine the values of the first.
 
 For example, an artist's full_name is functionally dependent on their artist_id. If a specific artist_id is known, you can unambiguously determine the full_name of that artist. However, birth is not functionally dependent on nationality. If you know a specific nationality, you cannot determine the value of birth — artists of the same nationality are born in different years.
 
@@ -190,26 +193,55 @@ For example, an artist's full_name is functionally dependent on their artist_id.
 > **Functional Dependency** — Occurs when the values of a column determine the values of a second column.
 :::
 
-The second rule of normalization specifies that all of the non-key attributes of a table must be functionally dependent on the primary key of the table. Consider a museum table that has been modified to also store an artist_name column:
+The second rule of normalization specifies that all of the non-key attributes of a table must be functionally dependent on the primary key of the table — the whole primary key, not just part of it. Consider a museum table that has been modified to also store an artist_name column:
 
 :::{.table}
 | museum_id | name | city | artist_name |
 |---|---|---|---|
-| 512 | The Museum of Modern Art | New York | Claude Monet |
+| 30 | The Museum of Modern Art | New York | Claude Monet |
 :::
 
 ::: {.term}
-> **Second Normal Form** — Each column on a table must be functionally dependent on the primary key of the table.
+> **Second Normal Form** — The table is in first normal form, and each non-key column is functionally dependent on the whole primary key of the table. In other words, the table has no partial dependencies.
 :::
 
 All of the columns on this table are functionally dependent on the primary key, museum_id — except artist_name. If you know the museum_id, you can unambiguously determine the values of every other column (except artist_name). Multiple artists' works are exhibited in most museums, so knowing the museum_id does not tell you precisely which artist to list on the table. Therefore, artist_name does not belong on the museum table. Since an artist's name is functionally determined by artist_id rather than museum_id, it makes the most sense to keep artist names on the artist table, exactly as the museum database already does.
 
-### Third Normal Form
+#### Partial Dependencies
 
-Once you have determined that a table is in second normal form (that it complies with the rules for both first and second normal form), it is time to check whether it is also in third normal form. To be in third normal form, all of the non-key columns of a table must be functionally dependent on only the primary key (or a column that could be the primary key) — not on some other, non-key column.
+A table with a composite primary key can break the second rule in a less obvious way. A column may depend on one of the key's columns but not on the others. This is called a partial dependency.
 
 ::: {.term}
-> **Third Normal Form** — Each non-key column on a table must be functionally dependent only on the primary key or a column that could be the primary key.
+> **Partial Dependency** — Occurs when a non-key column is functionally dependent on only part of a composite primary key.
+:::
+
+The primary key of the museum_hours table is made up of two columns, museum_id and day. Suppose the table were modified to also store a museum_name column:
+
+:::{.table}
+| museum_id | day | open | close | museum_name |
+|---|---|---|---|---|
+| 30 | Sunday | 10:30 AM | 05:30 PM | The Museum of Modern Art |
+| 30 | Monday | 10:30 AM | 05:30 PM | The Museum of Modern Art |
+| 68 | Sunday | 11:00 AM | 05:00 PM | The Art Institute of Chicago |
+| 68 | Monday | 11:00 AM | 05:00 PM | The Art Institute of Chicago |
+:::
+
+The open and close columns depend on the whole primary key. You need to know both the museum and the day to determine when a museum opens. But museum_name depends only on museum_id; the day makes no difference. Because of this partial dependency, the table is in first normal form but not in second normal form, and the name of each museum is repeated for every day it is open.
+
+To fix this, move the partially dependent column to a table whose primary key is the part it depends on. Here, that is the museum table, where museum_id is the whole primary key. The museum_hours table keeps museum_id as part of its own key and as a foreign key to museum.
+
+A partial dependency is only possible when the primary key is a composite key. If the primary key is a single column, there is no "part" of it to depend on.
+
+### Third Normal Form
+
+Once you have determined that a table is in second normal form (that it complies with the rules for both first and second normal form), it is time to check whether it is also in third normal form. To be in third normal form, all of the non-key columns of a table must be functionally dependent on only the primary key (or a column that could be the primary key) — not on some other, non-key column. A column that could be the primary key is called a candidate key. When a non-key column depends on another non-key column, it is called a transitive dependency.
+
+::: {.term}
+> **Transitive Dependency** — Occurs when a non-key column is functionally dependent on another non-key column, so that it depends on the primary key only indirectly.
+:::
+
+::: {.term}
+> **Third Normal Form** — The table is in second normal form, and each non-key column is functionally dependent only on the primary key or a column that could be the primary key. In other words, the table has no transitive dependencies.
 :::
 
 Examine a work table that has been modified to also store a museum_name column:
@@ -217,17 +249,21 @@ Examine a work table that has been modified to also store a museum_name column:
 :::{.table}
 | work_id | name | museum_id | museum_name |
 |---|---|---|---|
-| 210 | The Child's Bath | 520 | The Art Institute of Chicago |
-| 211 | Water Lilies | 512 | The Museum of Modern Art |
-| 212 | The Dance | 512 | The Museum of Modern Art |
+| 18312 | The Child's Bath | 68 | The Art Institute of Chicago |
+| 211 | Water Lilies | 30 | The Museum of Modern Art |
+| 212 | The Dance | 30 | The Museum of Modern Art |
 :::
 
 All of the non-key columns on this table are functionally dependent on the primary key, work_id. This includes museum_name — since a work of art can only be exhibited at a single museum, knowing the work_id tells you exactly which museum is exhibiting it. This table is in second normal form.
 
-Notice, though, that museum_name is also functionally dependent on museum_id. If you know the museum_id, you can determine exactly the name of the museum. Although museum_name is functionally dependent on the primary key (work_id), it is also functionally dependent on a different, non-key column of the table (museum_id). This does not automatically disqualify the table from third normal form — that depends on whether museum_id itself could be the primary key of the work table. For a column to be a primary key candidate, all of its values on the table must be unique. Notice that the value 512 for museum_id repeats on the table above (rows 211 and 212). Because of this, museum_id cannot be the primary key of the work table, which means museum_name is functionally dependent on a non-key column and therefore does not comply with the third normalization rule.
+Notice, though, that museum_name is also functionally dependent on museum_id. If you know the museum_id, you can determine exactly the name of the museum. Although museum_name is functionally dependent on the primary key (work_id), it is also functionally dependent on a different, non-key column of the table (museum_id). This does not automatically disqualify the table from third normal form — that depends on whether museum_id itself could be the primary key of the work table. For a column to be a primary key candidate, all of its values on the table must be unique. Notice that the value 30 for museum_id repeats on the table above (rows 211 and 212). Because of this, museum_id cannot be the primary key of the work table, which means museum_name is functionally dependent on a non-key column. This is a transitive dependency: work_id determines museum_id, and museum_id determines museum_name. The table therefore does not comply with the third normalization rule.
 
 To fix this, the column that breaks the rule should be moved to a different table — one where the column it depends on (museum_id) actually is the primary key. In this case, museum_name belongs on the museum table, exactly as it already sits in the museum database. The work table only needs to store museum_id as a foreign key; `JOIN`ing to museum whenever the museum's name is needed keeps that name recorded in exactly one place.
 
+::: {.tip}
+> **Remembering the Three Normal Forms.** Once every value is atomic, each non-key column should depend on the key (the primary key), the whole key (no partial dependencies), and nothing but the key (no transitive dependencies).
+:::
+
 ## Summary
 
-This lesson described how to organize a database to reduce or eliminate the likelihood of errors. Three types of errors — insertion anomalies, update anomalies, and deletion anomalies — were presented, along with ways to reduce the likelihood of each. The specific rules for organizing, or normalizing, data were also presented. Specifically, the lesson described the rules for organizing a database up through third normal form.
+This lesson described how to organize a database to reduce or eliminate the likelihood of errors. Three types of errors — insertion anomalies, update anomalies, and deletion anomalies — were presented, along with ways to reduce the likelihood of each. The specific rules for organizing, or normalizing, data were also presented. Specifically, the lesson described the rules for organizing a database up through third normal form: store atomic values, remove partial dependencies, and remove transitive dependencies.

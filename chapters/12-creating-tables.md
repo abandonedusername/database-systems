@@ -79,6 +79,7 @@ You must also define the type of data that will be stored in each column. Postgr
 | Data Type | Description |
 |:---:|---|
 | `INTEGER` | Whole numbers |
+| `SERIAL` | Whole numbers that PostgreSQL generates for you, used for primary keys (described later in this lesson) |
 | `NUMERIC(p, s)` | Exact decimal numbers, with `p` total digits and `s` digits after the decimal point |
 | `VARCHAR(n)` | A string of text up to `n` characters |
 | `TEXT` | A string of text of unlimited length |
@@ -129,10 +130,35 @@ CREATE TABLE vendor (
 );
 ```
 
+::: {.note}
+> **"Relation Already Exists."** Several examples in this lesson create a table named `vendor`, each one a little more complete than the last. If you run more than one of them, PostgreSQL reports that the relation (table) `vendor` already exists. To clear the way for the next version, run `DROP TABLE vendor;`, which is explained later in this lesson.
+:::
+
 You can also add custom constraints to the columns of a table using the keyword `CHECK`. A `CHECK` constraint defines a logical test that the values for a column must satisfy before a new row can be added to the table. For example, you could add a check constraint to ensure that a new employee's salary falls within an appropriate range.
 
 ::: {.term}
 > **CHECK** — A custom constraint that ensures the values for a column satisfy a logical test before a new row can be added to a table.
+:::
+
+#### Auto-Generated Keys
+
+Most primary keys are numbers with no meaning of their own; their only job is to identify a row. A key like this is called a surrogate key. Rather than working out the next unused number each time you add a row, you can have PostgreSQL generate it by giving the column the type `SERIAL` instead of `INTEGER`:
+
+::: {.term}
+> **Surrogate Key** — A primary key whose values have no meaning outside the database and exist only to identify each row.
+:::
+
+```sql {.websql}
+CREATE TABLE museum_tour (
+    museum_tour_id SERIAL PRIMARY KEY,
+    name           TEXT NOT NULL
+);
+```
+
+When you add a row to this table, you leave `museum_tour_id` out, and PostgreSQL fills in the next number: 1, then 2, and so on. Only the table's own primary key should be `SERIAL`. A foreign key that refers to it is a plain `INTEGER`, because its value has to match a key that already exists.
+
+::: {.note}
+> **Identity Columns.** Newer versions of PostgreSQL also offer `INTEGER GENERATED ALWAYS AS IDENTITY`, which does the same job as `SERIAL`.
 :::
 
 ### Defining Table-Level Options
@@ -156,6 +182,28 @@ CREATE TABLE vendor (
 
 Notice the set of keywords in the foreign key constraint. `FOREIGN KEY` designates the column that will act as the foreign key. `REFERENCES` specifies the table — and, in parentheses, the column on that table — that the foreign key relates to. `ON DELETE SET NULL` ensures that if a museum is deleted from the `museum` table, the corresponding `museum_id` values on the `vendor` table are set to `NULL`, so the `vendor` table never references a museum that no longer exists.
 
+Another common choice is `ON DELETE CASCADE`. With this option, deleting a row also deletes every row that references it. The following table stores the guides that each museum sells:
+
+```sql {.websql}
+CREATE TABLE museum_guide (
+    museum_guide_id SERIAL PRIMARY KEY,
+    title           TEXT NOT NULL,
+    museum_id       INTEGER NOT NULL,
+    FOREIGN KEY (museum_id) REFERENCES museum (museum_id) ON DELETE CASCADE
+);
+```
+
+If a museum is deleted from the `museum` table, all of its rows in `museum_guide` are deleted along with it. Choose between the two by asking whether the referencing row still means something on its own:
+
+- Use `ON DELETE SET NULL` when it does. A vendor is still a vendor after a museum closes. The foreign key column must allow `NULL` values for this option to work.
+- Use `ON DELETE CASCADE` when it does not. A guide to a museum that is no longer in the database has no purpose.
+
+If you leave out the `ON DELETE` option, PostgreSQL refuses to delete a museum as long as any row still references it.
+
+::: {.caution}
+> **Cascading Deletes.** `ON DELETE CASCADE` removes the related rows without asking, and those deletions can cascade further to tables that reference them. Use it only when you are sure the related rows should disappear too.
+:::
+
 Putting all of these pieces together produces a complete table creation statement. A statement to create the `vendor` table in the museum database would be:
 
 ```sql {.websql}
@@ -167,10 +215,6 @@ CREATE TABLE vendor (
     FOREIGN KEY (museum_id) REFERENCES museum (museum_id) ON DELETE SET NULL
 );
 ```
-
-::: {.note}
-> This is one of the book's interactive query boxes (tied to the `artist`/`work`/`museum` schema diagram, with a "Play" button and results panel) — shown here as a plain code block until that component is built on this platform.
-:::
 
 If the statement executes without errors, PostgreSQL responds that the table was created, and the (still empty) table is added to the database. The SQL statements used to add data to a table are discussed in the lesson on inserting data. If an error occurs while the statement is executing, PostgreSQL responds with an error message describing the problem instead.
 
@@ -257,4 +301,4 @@ RENAME TO supplier;
 
 ## Summary
 
-This lesson described how to write SQL statements to manipulate database tables. Specifically, it described how to add database tables using the `CREATE TABLE` keywords, including how to define table columns and table-level constraints. It also described how to remove tables from a database and how to edit existing tables.
+This lesson described how to write SQL statements to manipulate database tables. Specifically, it described how to add database tables using the `CREATE TABLE` keywords, including how to define table columns, auto-generated primary keys, and table-level constraints. It also described how to remove tables from a database and how to edit existing tables.

@@ -10,7 +10,7 @@ Learning Objectives
 2. Create a self join to relate a table to itself.
 3. Create a natural join that avoids returning duplicate columns.
 4. Create left, right, and full outer joins to include unmatched rows.
-5. Use aggregate functions together with joins.
+5. Use aggregate functions together with joins, and recognize when a join has inflated the results.
 :::
 :::
 
@@ -33,13 +33,13 @@ Take a look at the following SELECT statement. It is basically the same statemen
 
 ```sql {.websql}
 SELECT full_name, nationality
-FROM artist AS A, work AS W, subject AS S
-WHERE A.artist_id = W.artist_id
-AND S.work_id = W.work_id
-AND S.subject = 'Portrait';
+FROM artist AS A
+INNER JOIN work AS W ON A.artist_id = W.artist_id
+INNER JOIN subject AS S ON S.work_id = W.work_id
+WHERE S.subject = 'Portraits';
 ```
 
-You'll notice that the three tables in the FROM clause all have aliases. `artist AS A` establishes A as an alias for artist, and so on. This approach enables you to use the abbreviated A instead of the full text artist. In this example, the table aliases were used only in the WHERE clause, but aliases are not limited to just WHERE. You can use aliases in the SELECT list, the ORDER BY clause, and in any other part of the statement as well.
+You'll notice that the three tables in the FROM clause all have aliases. `artist AS A` establishes A as an alias for artist, and so on. This approach enables you to use the abbreviated A instead of the full text artist. In this example, the table aliases were used only in the ON and WHERE clauses, but aliases are not limited to those. You can use aliases in the SELECT list, the ORDER BY clause, and in any other part of the statement as well.
 
 ::: {.tip}
 > **AS Is Optional for Table Aliases.** PostgreSQL allows you to drop the AS keyword when aliasing a table, so `artist A` works exactly the same as `artist AS A`. Most PostgreSQL style guides recommend keeping the AS anyway, since it makes it obvious at a glance that A is an alias and not, say, a typo.
@@ -55,28 +55,32 @@ Thus far you have used only simple joins known as inner joins or equijoins. You'
 
 As mentioned earlier, one of the primary reasons to use table aliases is to be able to refer to the same table more than once in a single SELECT statement. An example will demonstrate this.
 
-Suppose you wanted to identify all the artists who share a nationality with Claude Monet. This query requires that you first find out what nationality Claude Monet is and next which artists share that nationality. The following is one way to approach this problem:
+Suppose you wanted to identify all the artists who share a nationality with Claude Monet. This query requires that you first find out what nationality Claude Monet is and next which artists share that nationality. The following is one way to approach this problem, using two separate queries. The first one retrieves the nationality of Claude Monet:
+
+```sql {.websql}
+SELECT nationality
+FROM artist
+WHERE full_name = 'Claude Monet';
+```
+
+The second one uses that result, typed in by hand, to retrieve all the artists who share that nationality:
 
 ```sql {.websql}
 SELECT artist_id, full_name, nationality
 FROM artist
-WHERE nationality = (SELECT nationality
-                     FROM artist
-                     WHERE full_name = 'Claude Monet');
+WHERE nationality = 'French';
 ```
 
-This first solution uses a subquery. The inner SELECT statement does a simple retrieval to return the nationality of Claude Monet. That nationality is the one used in the WHERE clause of the outer query so that all artists who share that nationality are retrieved. (You learned all about subqueries in the lesson on working with subqueries. Refer to that lesson for more information.)
+Now look at how a join can do the same thing in a single query. You can use a chat with an AI assistant to create the SELECT statement that will do this:
 
-Now look at the same query using a join. You can use a chat with an AI assistant to create the SELECT statement that will do this:
-
-::: {.ai-conversation prompt="Write a SQL statement to list the artist_id, full_name, and nationality of every artist who shares a nationality with Claude Monet. Use a self join on the artist table instead of a subquery."}
+::: {.ai-conversation prompt="Write a SQL statement to list the artist_id, full_name, and nationality of every artist who shares a nationality with Claude Monet. Use a self join on the artist table."}
 > Since you need to compare rows within the same table to each other, you join the artist table to itself using two different aliases. Here's the SQL statement:
 >
 > ```sql
 > SELECT a1.artist_id, a1.full_name, a1.nationality
-> FROM artist AS a1, artist AS a2
-> WHERE a1.nationality = a2.nationality
-> AND a2.full_name = 'Claude Monet';
+> FROM artist AS a1
+> INNER JOIN artist AS a2 ON a1.nationality = a2.nationality
+> WHERE a2.full_name = 'Claude Monet';
 > ```
 >
 > The a2 alias is used to find the row for Claude Monet and read off his nationality. The a1 alias is then matched to any row (including Monet's own) that shares that same nationality.
@@ -86,17 +90,17 @@ Now look at the same query using a join. You can use a chat with an AI assistant
 
 ```sql {.websql}
 SELECT a1.artist_id, a1.full_name, a1.nationality
-FROM artist AS a1, artist AS a2
-WHERE a1.nationality = a2.nationality
-AND a2.full_name = 'Claude Monet';
+FROM artist AS a1
+INNER JOIN artist AS a2 ON a1.nationality = a2.nationality
+WHERE a2.full_name = 'Claude Monet';
 ```
 
 The two tables needed in this query are actually the same table, and so the artist table appears in the FROM clause twice. Although this is perfectly legal, any references to table artist would be ambiguous because the DBMS does not know which artist table you are referring to.
 
-To resolve this problem, table aliases are used. The first occurrence of artist has an alias of a1, and the second has an alias of a2. Now those aliases can be used as table names. The SELECT statement, for example, uses the a1 prefix to explicitly state the full name of the desired columns. If it did not, the DBMS would return an error because there are two of each column named artist_id, full_name, and nationality. It cannot know which one you want. (Even though they are the same.) The WHERE clause first joins the tables and then filters the data by full_name in the second table to return only the wanted data.
+To resolve this problem, table aliases are used. The first occurrence of artist has an alias of a1, and the second has an alias of a2. Now those aliases can be used as table names. The SELECT statement, for example, uses the a1 prefix to explicitly state the full name of the desired columns. If it did not, the DBMS would return an error because there are two of each column named artist_id, full_name, and nationality. It cannot know which one you want. (Even though they are the same.) The ON clause joins the tables, and the WHERE clause then filters the data by full_name in the second table to return only the wanted data.
 
 ::: {.tip}
-> **Self Joins Instead of Subqueries.** Self joins are often used to replace statements using subqueries that retrieve data from the same table as the outer statement. Although the end result is the same, many DBMSs process joins far more quickly than they do subqueries. It is usually worth experimenting with both to determine which performs better.
+> **Another Way to Do This.** A question like this one can also be answered with a subquery, a query placed inside another query. You'll learn about them in the later lesson on working with subqueries. When both approaches give the same result, it is usually worth experimenting with both to determine which performs better.
 :::
 
 ## Natural Joins
@@ -107,10 +111,10 @@ How does it do this? The answer is it doesn't — you do it. A natural join is a
 
 ```sql {.websql}
 SELECT A.*, W.work_id, W.name, W.style, S.subject
-FROM artist AS A, work AS W, subject AS S
-WHERE A.artist_id = W.artist_id
-AND S.work_id = W.work_id
-AND S.subject = 'Portrait';
+FROM artist AS A
+INNER JOIN work AS W ON A.artist_id = W.artist_id
+INNER JOIN subject AS S ON S.work_id = W.work_id
+WHERE S.subject = 'Portraits';
 ```
 
 In this example, a wildcard is used for the first table only. All other columns are explicitly listed so that no duplicate columns are retrieved (notice, for instance, that `W.artist_id` and `S.work_id` are left out of the column list, since `A.*` already includes artist_id and `W.work_id` is already listed). The truth is, every inner join you have created thus far is actually a natural join, and you will probably never need an inner join that is not a natural join.
@@ -145,10 +149,10 @@ FROM artist
 LEFT OUTER JOIN work ON artist.artist_id = work.artist_id;
 ```
 
-Like the inner join seen in the last lesson, this SELECT statement uses the keywords OUTER JOIN to specify the join type (instead of specifying it in the WHERE clause). But unlike inner joins, which relate rows in both tables, outer joins also include rows with no related rows. When using OUTER JOIN syntax, you must use the RIGHT or LEFT keywords to specify the table from which to include all rows (RIGHT for the one on the right of OUTER JOIN and LEFT for the one on the left). The previous example uses LEFT OUTER JOIN to select all the rows from the table on the left in the FROM clause (the artist table). To select all the rows from the table on the right, you use a RIGHT OUTER JOIN.
+Like the inner join seen in the last lesson, this SELECT statement specifies the join type in the FROM clause, here with the keywords OUTER JOIN. But unlike inner joins, which relate rows in both tables, outer joins also include rows with no related rows. When using OUTER JOIN syntax, you must use the RIGHT or LEFT keywords to specify the table from which to include all rows (RIGHT for the one on the right of OUTER JOIN and LEFT for the one on the left). The previous example uses LEFT OUTER JOIN to select all the rows from the table on the left in the FROM clause (the artist table). To select all the rows from the table on the right, you use a RIGHT OUTER JOIN.
 
 ::: {.tip}
-> **Outer Join Types.** Remember that there are always two basic forms of outer joins — the left outer join and the right outer join. The only difference between them is the order of the tables that they are relating. In other words, a left outer join can be turned into a right outer join simply by reversing the order of the tables in the FROM or WHERE clause. As such, the two types of outer join can be used interchangeably, and the decision about which one is used is based purely on convenience.
+> **Outer Join Types.** Remember that there are always two basic forms of outer joins — the left outer join and the right outer join. The only difference between them is the order of the tables that they are relating. In other words, a left outer join can be turned into a right outer join simply by reversing the order of the tables in the FROM clause. As such, the two types of outer join can be used interchangeably, and the decision about which one is used is based purely on convenience.
 :::
 
 There is one other variant of the outer join, one that tends to be rarely used. The full outer join retrieves all rows from both tables and relates those that can be related. Unlike a left outer join or right outer join, which includes unrelated rows from a single table, the full outer join includes unrelated rows from both tables. The syntax for a full outer join is as follows:
@@ -169,7 +173,7 @@ As you learned in the lesson on summarizing data, aggregate functions are used t
 
 To demonstrate this, let's look at an example. You want to retrieve a list of all artists and the number of works that each has created. You can use a chat with an AI assistant to create the SELECT statement that will do this:
 
-::: {.ai-conversation prompt="Write a SQL statement to list every artist_id along with the number of works each artist has created. Join the artist and work tables and use GROUP BY instead of a correlated subquery."}
+::: {.ai-conversation prompt="Write a SQL statement to list every artist_id along with the number of works each artist has created. Join the artist and work tables and use GROUP BY."}
 > You can join artist to work and then group the results by artist_id, using COUNT() to tally the works in each group. Here's the SQL statement:
 >
 > ```sql
@@ -204,6 +208,52 @@ GROUP BY artist.artist_id;
 
 This example uses a left outer join to include all artists, even those who have no works recorded in the work table. The results now include those artists, each shown with a num_works of 0, unlike when the INNER JOIN was used.
 
+### When a Join Inflates Your Totals
+
+Aggregate functions run after the tables have been joined, so they count and add up the rows of the joined result, not the rows of the original tables. If a join repeats a row, that row is counted again each time. This problem is often called fan-out.
+
+::: {.term}
+> **Fan-Out** — The repetition of rows from one table when they are joined to a table that has several matching rows for each of them. Fan-out inflates the results of functions such as SUM() and COUNT().
+:::
+
+The following statement returns the number of works and their total area for each museum:
+
+```sql {.websql}
+SELECT museum.museum_id, museum.name,
+       COUNT(work.work_id) AS num_works,
+       SUM(work.width * work.height) AS total_area
+FROM museum
+INNER JOIN work ON museum.museum_id = work.museum_id
+GROUP BY museum.museum_id, museum.name
+ORDER BY museum.museum_id;
+```
+
+The first row, for The Museum of Modern Art, shows 51 works. Now suppose you also want the number of days each museum is open, so you add the museum_hours table, which has one row for each museum and day:
+
+```sql {.websql}
+SELECT museum.museum_id, museum.name,
+       COUNT(work.work_id) AS num_works,
+       SUM(work.width * work.height) AS total_area,
+       COUNT(museum_hours.day) AS days_open
+FROM museum
+INNER JOIN work ON museum.museum_id = work.museum_id
+INNER JOIN museum_hours ON museum.museum_id = museum_hours.museum_id
+GROUP BY museum.museum_id, museum.name
+ORDER BY museum.museum_id;
+```
+
+The same museum now shows 357 works, and it is supposedly open 357 days a week. It is open seven days, so each of its 51 works was paired with seven museum_hours rows, and 51 times 7 is 357. The total area is seven times too large as well. PostgreSQL reports no error, because the statement is valid; it just doesn't answer the question you asked.
+
+There are a few ways to avoid this problem:
+
+- Join only the tables that the question needs.
+- When all you need is a count, count each key once: `COUNT(DISTINCT work.work_id)` and `COUNT(DISTINCT museum_hours.day)` both return the correct numbers here.
+- Don't try the same thing with SUM(). `SUM(DISTINCT ...)` would drop works that happen to have the same area. Instead, summarize each table on its own and then join the summaries. The later lesson on working with subqueries shows how.
+
+::: {.tip}
+> **Check the Row Count First.** Before adding aggregate functions to a query with several joins, run the join without them and look at the rows. If the same work or sale appears more than once, your totals will be inflated.
+:::
+
 ## Using Joins and Join Conditions
 
 Before wrapping up this two-lesson discussion on joins, it is worthwhile to summarize some key points regarding joins and their use:
@@ -216,4 +266,4 @@ Before wrapping up this two-lesson discussion on joins, it is worthwhile to summ
 
 ## Summary
 
-This lesson was a continuation of the last lesson on joins. This lesson started by teaching you how and why to use aliases, and then continued with a discussion on different join types and various forms of syntax used with each. You also learned how to use aggregate functions with joins and some important do's and don'ts to keep in mind when working with joins.
+This lesson was a continuation of the last lesson on joins. This lesson started by teaching you how and why to use aliases, and then continued with a discussion on different join types and various forms of syntax used with each. You also learned how to use aggregate functions with joins, how a join can inflate a total, and some important do's and don'ts to keep in mind when working with joins.
