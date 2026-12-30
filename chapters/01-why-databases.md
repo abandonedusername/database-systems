@@ -32,7 +32,7 @@ Learning Objectives
 
 In a person, integrity means keeping your word even when nobody is checking. In data, it means the records stay accurate, complete, and consistent, no matter who enters them or how rushed they are.
 
-People tend to track information in whatever is handy, and that is usually a spreadsheet. It works well while the list is short and one person looks after it. Then the list grows, more people edit it, and each of them has a different way of writing a name, a date, or "we don't know." The spreadsheet accepts all of it. The trouble shows up later, when someone asks a simple question and the data can't answer it.
+People tend to track information in whatever is handy, and that is usually a spreadsheet. It works well while the list is short and one person looks after it. Then the list grows, more people edit it, and each of them has a different way of writing a name, a date, or they delete something unexpectedly. The spreadsheet accepts all of it. The trouble shows up later, when someone asks a simple question and the data can't answer it.
 
 A database draws the chalk line for you. You set the rules when you create a table, and the database holds every new piece of data to them. Before you build one, spend a few minutes with a spreadsheet that has no rules and see how far you get.
 
