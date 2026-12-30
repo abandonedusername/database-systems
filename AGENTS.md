@@ -52,3 +52,5 @@ Fill in "About this book" below from the interview, including the class and its 
 ## Conventions
 
 <!-- Rules for this book: terminology, chapter structure, recurring examples, files to treat as reference, and things never to do. -->
+
+- **Nathan, 2026-12-30:** *"keep it a standing rule that if you fix it on availabooks, also fix it on the website."* [Claude-inferred] For code shared with the course website, make the fix there first, deploy it, then run `node tools/sync-lab.mjs` here.

@@ -170,6 +170,9 @@ const seeding = new Map();      // id -> the in-flight promise, so two workspace
 
 const qi = n => '"' + String(n).replace(/"/g, '""') + '"';
 
+// Loads and runs take turns on the one connection. A run started while a sample database
+// was still loading used to put both in one transaction, and its failure undid the load.
+// Keyed by database, so a turn lost when Stop kills the worker cannot block the next one.
 const turns = new WeakMap();     // database -> when its last load or run ends
 async function takeTurn(on) {
   const before = turns.get(on);
@@ -188,13 +191,13 @@ async function ensureDataset(id) {
     if (db !== mine) return;                    // Reset swapped the database out
     const done = await takeTurn(mine);
     try {
-    if (db !== mine) return;
-    await db.exec(`CREATE SCHEMA IF NOT EXISTS ${qi(id)}`);
-    // The scripts create their tables unqualified, so where they land is search_path's
-    // to decide. Set it in its own exec first; every run sets its own afterwards.
-    await db.exec(`SET search_path TO ${qi(id)}`);
-    await db.exec(sql);
-    seeded.add(id);
+      if (db !== mine) return;
+      await db.exec(`CREATE SCHEMA IF NOT EXISTS ${qi(id)}`);
+      // The scripts create their tables unqualified, so where they land is search_path's
+      // to decide. Set it in its own exec first; every run sets its own afterwards.
+      await db.exec(`SET search_path TO ${qi(id)}`);
+      await db.exec(sql);
+      seeded.add(id);
     } finally { done(); }
   })();
   seeding.set(id, job);
@@ -751,7 +754,7 @@ function createRegion(id) {
     if (!sql || !db || busy) return;
     setBusy(true);
     const mine = db;                                // Stop swaps db out from under us
-    await Promise.allSettled([...seeding.values()]);
+    await Promise.allSettled([...seeding.values()]);   // a load under way finishes first
     if (db !== mine) return;
     const done = await takeTurn(mine);
     if (db !== mine) return;

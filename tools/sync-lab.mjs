@@ -1,7 +1,7 @@
 // Copies the live-SQL exercise code and the Sandbox from the IS 302 course website into images/,
 // with the changes it needs to run inside a book chapter. The builder ships only
 // top-level files in images/, so everything is flattened there.
-// Don't edit the copies: fix the website's file, then run
+// Don't edit the copies: fix the website's file, deploy it, then run
 //   node tools/sync-lab.mjs [path to course-website]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,14 +16,8 @@ const swap = (s, from, to, what) => { if (!s.includes(from)) throw new Error(`${
 for (const f of ['schema.js', 'lesson-grade.js', 'quizgrade.js', 'sqlsplit.js', 'pglite-worker.js', 'lab.js']) write(f, read(f));
 write('codemirror.bundle.js', read('vendor/codemirror/codemirror.bundle.js'));
 write('cmeditor.js', swap(read('cmeditor.js'), './vendor/codemirror/', './', 'cmeditor.js'));
-// PGlite's affectedRows is a running total over the whole script; each result wants its own.
-write('pgengine.js', swap(swap(read('pgengine.js'), 'new Worker(`./pglite-worker.js?src=${src}`,',
-  'new Worker(new URL(`./pglite-worker.js?src=${src}`, import.meta.url),', 'pgengine.js'),
-  '  const list = Array.isArray(out) ? out : [out];\n',
-  `  // PGlite's affectedRows is a running total over the whole script; each card wants its own.
-  const list = (Array.isArray(out) ? out : [out]).map((r, i, all) =>
-    r && r.affectedRows != null && i ? { ...r, affectedRows: r.affectedRows - (all[i - 1]?.affectedRows ?? 0) } : r);
-`, 'pgengine.js results'));
+write('pgengine.js', swap(read('pgengine.js'), 'new Worker(`./pglite-worker.js?src=${src}`,',
+  'new Worker(new URL(`./pglite-worker.js?src=${src}`, import.meta.url),', 'pgengine.js'));
 
 // The website theme, limited to .is302 so it styles the exercises and not the book.
 const css = read('theme.css')
@@ -49,42 +43,8 @@ ${pageCss}
 // Left out: the site's menus, sign-in (so saved workspaces) and Ask the TA.
 for (const f of ['edtabs.js', 'querybuilder.js']) write(f, read(f));
 write('sandbox-theme.css', read('theme.css'));
-// The website lets a query start while a sample database is still loading. Both then run in one
-// transaction, and the load can be undone. Here they take turns, and a query waits for the load.
-let box = read('sandbox.js');
-for (const [from, to] of [
-  ['fetch(`data/${id}.sql`)', 'fetch(`sandbox-data-${id}.sql`)'],
-  ["'data/catalog.json'", "'sandbox-catalog.json'"],
-  ['async function ensureDataset(id) {', `const turns = new WeakMap();     // database -> when its last load or run ends
-async function takeTurn(on) {
-  const before = turns.get(on);
-  let done;
-  turns.set(on, new Promise(r => { done = r; }));
-  await before;
-  return done;
-}
-
-async function ensureDataset(id) {`],
-  [`    if (db !== mine) return;                    // Reset swapped the database out
-    await db.exec(\`CREATE SCHEMA`, `    if (db !== mine) return;                    // Reset swapped the database out
-    const done = await takeTurn(mine);
-    try {
-    if (db !== mine) return;
-    await db.exec(\`CREATE SCHEMA`],
-  ['  seeded.clear();\n', '  seeded.clear();\n  seeding.clear();              // a load cut off by Stop never finishes\n'],
-  ['    seeded.add(id);\n  })();', '    seeded.add(id);\n    } finally { done(); }\n  })();'],
-  ['    const mine = db;                                // Stop swaps db out from under us\n', `    const mine = db;                                // Stop swaps db out from under us
-    await Promise.allSettled([...seeding.values()]);
-    if (db !== mine) return;
-    const done = await takeTurn(mine);
-    if (db !== mine) return;
-    try { await runTurn(mine, sql, tab, ranIn, picked); } finally { done(); }
-  }
-
-  async function runTurn(mine, sql, tab, ranIn, picked) {
-`],
-]) box = swap(box, from, to, 'sandbox.js: ' + from.slice(0, 50));
-write('sandbox.js', box);
+write('sandbox.js', swap(swap(read('sandbox.js'), 'fetch(`data/${id}.sql`)', 'fetch(`sandbox-data-${id}.sql`)', 'sandbox.js data'),
+  "'data/catalog.json'", "'sandbox-catalog.json'", 'sandbox.js catalog'));
 
 // This book's repository is public, so it carries only the course's own databases and the
 // public ones whose license clearly lets us pass them on (notices: sandbox-licenses.html).
