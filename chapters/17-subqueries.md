@@ -316,5 +316,11 @@ Each CTE has only one row per museum, so the joins don't repeat anything. The Mu
 
 In this lesson, you learned what subqueries are and how to use them. The most common uses for subqueries are in WHERE clause IN operators and for populating calculated columns. You saw examples of both of these types of operations. You also learned what makes a subquery correlated, how a NULL value can cause NOT IN to return no rows, and how to use a subquery in a FROM clause or write it as a common table expression using WITH.
 
+## Show what you know
+
+Write the queries yourself. This assignment opens in Canvas, so you need to be enrolled in IS 302. Work through the exercises, then choose **Submit to Canvas** at the bottom of the page. You can submit up to two times, and Canvas keeps your better score.
+
+<p><a class="assessment" data-label="Graded exercises" href="https://byu.instructure.com/courses/41829/assignments/1596348" target="_blank" rel="noopener">Open the graded exercises in Canvas</a></p>
+
 <script type="module" src="images/chapter-bar.js"></script>
 <script type="module" src="images/sandbox-button.js"></script>
